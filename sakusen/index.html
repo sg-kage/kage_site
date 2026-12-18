@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>殲滅戦 作戦表メーカー β｜カゲマス攻略ツール集</title>
+<meta name="description" content="カゲマス魔界殲滅戦争の作戦表（Lv×班のタイムライン）をテンプレから作って、PDFで配れるツール。マルチボス・階層の担当、クールタイムのチェック、人ごとの予定。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="カゲマス攻略ツール集">
+<meta property="og:url" content="https://sg-kage.github.io/kage_site/sakusen/">
+<meta property="og:title" content="殲滅戦 作戦表メーカー β">
+<meta property="og:description" content="殲滅戦の作戦表をテンプレから作ってPDFで配れるツール（β版）。">
+<meta property="og:image" content="https://sg-kage.github.io/kage_site/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="殲滅戦 作戦表メーカー β">
+<meta name="twitter:description" content="殲滅戦の作戦表をテンプレから作ってPDFで配れるツール（β版）。">
+<meta name="twitter:image" content="https://sg-kage.github.io/kage_site/og.png">
+<link rel="apple-touch-icon" href="../kagemasu.webp">
+<link rel="icon" type="image/webp" href="../kagemasu.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#101a1f;--mute:#5b6a70;--line:#d9e2e5;--kai:#3fb4c2;--kaiInk:#05343a;--col:#fff;--pvp:#c2185b;--band:#0f3b44;--soft:#eef8f9;--subk:#e3f4f6;--hi:#ffd84d}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0d1418;--ink:#e8f0f2;--mute:#9aabb1;--line:#24323a;--kai:#2a8d99;--kaiInk:#eafcff;--col:#17232a;--pvp:#e0558f;--band:#0a2a31;--soft:#132026;--subk:#12262b}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0d1418;--ink:#e8f0f2;--mute:#9aabb1;--line:#24323a;--kai:#2a8d99;--kaiInk:#eafcff;--col:#17232a;--pvp:#e0558f;--band:#0a2a31;--soft:#132026;--subk:#12262b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "M PLUS 1p","Hiragino Sans","Noto Sans JP","Noto Sans CJK JP",sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.bar{position:sticky;top:0;z-index:20;background:var(--band);color:#eafcff;padding:10px 16px}
+.bar div{max-width:1400px;margin:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar h1 .home{color:#b8d7dd;text-decoration:none;margin-right:8px;font-size:22px}
+.bar h1 .beta{display:inline-block;margin-left:8px;padding:1px 7px;border-radius:4px;background:#ff0055;color:#fff;font-size:12px;vertical-align:3px}
+.bar h1{font-size:20px;margin:0 auto 0 0;font-weight:800}
+.bar button,.bar select{height:44px;padding:0 14px;border-radius:8px;border:0;background:#1f5a66;color:#fff;cursor:pointer;font-size:15px}
+.bar input{height:44px;width:11em;padding:0 10px;border-radius:8px;border:0;font-size:16px;background:#fff;color:#111}
+@media(max-width:700px){.bar{position:static}.bar h1{flex-basis:100%}}
+.bar button.go{background:#ffd84d;color:#222;font-weight:800}
+.bar button:disabled{opacity:.5}
+.bar button:focus-visible,.bar select:focus-visible{outline:3px solid #ffd84d;outline-offset:2px}
+#msg{max-width:1400px;margin:8px auto 0;padding:0 16px;font-size:14px;color:var(--mute);min-height:1.5em}
+</style>
+<header class="bar"><div>
+<h1><a class="home" href="../" title="ツール一覧へ">‹</a>作戦表メーカー<span class="beta">β版</span></h1>
+<button id="undo" type="button">元に戻す</button><button id="redo" type="button">やり直す</button><input id="q" type="search" placeholder="名前・番号で探す" aria-label="名前・番号で探す"><button id="ppl" type="button">人ごとの予定</button><button id="tpl" type="button">テンプレ作成</button><button id="wipe" type="button">全体クリア</button><button id="lvl" type="button">Lvの一覧</button><button id="ros" type="button">メンバー（20人）</button><select id="tms" aria-label="班の数"><option value="1">1班</option><option value="2">2班</option><option value="3">3班</option><option value="4">4班</option><option value="5">5班</option><option value="6">6班</option><option value="7">7班</option><option value="8">8班</option><option value="9">9班</option><option value="10">10班</option></select>
+<button id="meta" type="button">タイトル・注意書き</button>
+<select id="paper" aria-label="用紙"><option value="a3">A3横</option><option value="a4">A4横</option></select><select id="zoom" aria-label="PDFの文字の大きさ"><option value="1400">文字 大</option><option value="1800" selected>文字 中</option><option value="2300">文字 小</option></select>
+<button id="pdf" class="go" type="button">PDFを作る</button>
+<button id="more" type="button">データの受け渡し</button>
+</div></header>
+<p id="msg">β版です。入力した内容はこのブラウザに保存されます。カードはドラッグで移動、Ctrl（Macは⌘かoption）を押しながらドロップでコピーできます。タップで編集、空いたところをタップで追加。Ctrl+Zで元に戻す。</p>
+
+<style>
+.sheet{max-width:1400px;margin:0 auto 24px;padding:0 16px}
+.ph{padding:16px 18px 12px;background:var(--band);color:#eafcff;border-radius:10px 10px 0 0}
+.ph h2{font-size:clamp(24px,5vw,40px);line-height:1.05;margin:0 0 4px;font-weight:800}
+.ph p{margin:0;color:#b8d7dd;font-size:14px}
+.nt{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin:10px 0}
+.nt p{margin:0;padding:8px 12px;border-left:4px solid var(--kai);background:var(--soft);font-size:14px;white-space:pre-wrap}
+.nt p.w{border-color:var(--pvp)}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:0 0 10px 10px}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:900px;font-size:13px;table-layout:fixed}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:3px;vertical-align:top;text-align:left}
+thead th{background:var(--band);color:#eafcff;font-size:14px;text-align:center}
+th.lv{position:sticky;left:0;z-index:1;background:var(--bg);font-size:16px;font-weight:800;text-align:center;vertical-align:middle;padding:2px}
+th.sb{position:sticky;left:56px;z-index:1;font-size:11px;font-weight:700;color:var(--mute);background:var(--bg);text-align:center;vertical-align:middle}
+thead th.lv{background:var(--band);color:#eafcff;z-index:3}
+tr.rk th.sb{background:var(--subk)}
+tbody.g tr.rk:not(.rk + .rk)>*{border-top:2px solid var(--line)}
+tbody.g tr:first-child>*{border-top:3px solid #9fb3b9}
+td.e{cursor:pointer}
+td.e:hover{background:var(--soft)}
+td.e:empty::after{content:"＋";color:var(--line);font-size:18px}
+.cw{cursor:pointer}
+.cw:hover .c{outline:2px solid var(--kai)}
+.c{border-radius:6px;padding:5px 7px;background:var(--col);border:1px solid var(--line)}
+.bd{min-width:900px}
+.warnline{margin:6px 0;padding:6px 10px;border-left:4px solid var(--pvp);background:var(--soft);font-size:13px}
+.colhead,.board{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:0 4px;padding:0 4px}
+.colhead{background:var(--band);color:#eafcff;border-radius:8px 8px 0 0}
+.ch{display:flex;align-items:center;justify-content:center;gap:4px;padding:6px 0;font-weight:800;font-size:14px}
+.ch .addc{width:30px;height:30px;border-radius:50%;border:0;background:#1f5a66;color:#fff;cursor:pointer;font-size:16px;line-height:1}
+.board{position:relative;padding-top:6px;padding-bottom:8px}
+.col{position:relative;border-right:1px dashed var(--line)}
+.cd{position:relative;border-radius:6px;padding:3px 5px;background:var(--col);border:1px solid #b8c6cb;font-size:12px;line-height:1.3;cursor:pointer}
+.cd.k{background:var(--kai);color:var(--kaiInk);border-color:transparent}
+.cd.kc-red,.vc.kc-red{background:#e53935!important;color:#fff!important}.cd.kc-green,.vc.kc-green{background:#2e7d32!important;color:#fff!important}
+.cd.kc-yellow,.vc.kc-yellow{background:#fdd835!important;color:#222!important}.cd.kc-blue,.vc.kc-blue{background:#1e88e5!important;color:#fff!important}
+.cd.kc-white,.vc.kc-white{background:#fff!important;color:#222!important;box-shadow:inset 0 0 0 2px var(--kai)}
+.cd.kc-red .n li.r,.cd.kc-green .n li.r,.cd.kc-blue .n li.r,.vc.kc-red .n li.r,.vc.kc-green .n li.r,.vc.kc-blue .n li.r{color:#ffe082}
+.cd.p{background:var(--pvp);color:#fff;border-color:transparent}
+.cd:hover{outline:2px solid var(--kai)}
+.cd[draggable=true]{cursor:grab}.cd.dragging{opacity:.4}
+body.dnd td.e{background:repeating-linear-gradient(45deg,transparent 0 6px,rgba(63,180,194,.06) 6px 12px)}
+td.e.dropok{background:#fff4c2!important;outline:3px dashed #ffb300;outline-offset:-3px}
+td.e.dropng{background:#fde2e2!important}
+.cd .hd{display:flex;justify-content:space-between;gap:4px;align-items:baseline}
+.cd .st{font-weight:800;font-size:14px}
+.cd .tm{font-weight:700;font-size:11px;opacity:.85}
+.cd .lb{font-size:10px;font-weight:700;opacity:.75}
+.cd .m{display:flex;flex-wrap:wrap;gap:2px;margin-top:2px}
+.cd .m span{padding:0 4px;border-radius:3px;background:rgba(127,127,127,.12);white-space:nowrap}
+.cd .m span.bk{font-style:italic;opacity:.75}
+.cd .m span.ctw{outline:2px solid #c62828;outline-offset:-1px;color:#c62828;background:#fff;font-weight:700;opacity:1}
+.lk{background:none;border:0;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer;text-decoration:underline}
+.cd .m span.red{background:#e53935;color:#fff}.cd .m span.green{background:#2e7d32;color:#fff}.cd .m span.yellow{background:#fdd835;color:#222}.cd .m span.blue{background:#1e88e5;color:#fff}.cd .m span.white{background:#fff;color:#222;box-shadow:inset 0 0 0 1px #888}
+.cd .n{font-size:10px;margin:3px 0 0;padding:2px 0 0 12px}
+.cd .n li.r{color:#c62828;font-weight:700}.cd.k .n li.r{color:#7a0000}
+.cd.hit{outline:3px solid #ffb300;outline-offset:1px}.cd.dim{opacity:.3}
+.sel{width:100%;height:44px;font-size:16px;border:2px solid var(--line);border-radius:8px;background:var(--bg);padding:0 8px}
+.c.k{background:var(--kai);color:var(--kaiInk);border-color:transparent}
+.c.p{background:var(--pvp);color:#fff;border-color:transparent}
+.st{font-size:15px;font-weight:800;margin-bottom:2px}
+.t{font-weight:800;font-size:13px;display:flex;justify-content:space-between;gap:6px}
+.t i{font-style:normal;opacity:.8}
+.m{margin-top:3px;line-height:1.4;display:grid;gap:2px}
+.m span{display:block;border-radius:4px;padding:0 4px}
+.m span.red{background:#e53935;color:#fff}.m span.green{background:#2e7d32;color:#fff}.m span.yellow{background:#fdd835;color:#222}.m span.blue{background:#1e88e5;color:#fff}
+.n{font-size:12px;margin:5px 0 0;padding:4px 0 0 14px;border-top:1px dashed currentColor;line-height:1.4}
+.n li.r{color:#c62828;font-weight:700}
+.c.k .n li.r{color:#7a0000}
+tr.dv td{background:var(--soft);color:var(--mute);font-size:13px;padding:5px 10px;cursor:pointer}
+tr.dv strong{color:var(--ink);font-size:15px}
+th.lv.e{cursor:pointer}
+.add{margin:12px 0;display:flex;gap:8px;flex-wrap:wrap}
+.add button{height:44px;padding:0 14px;border-radius:8px;border:2px solid var(--line);background:var(--bg);cursor:pointer}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:13px;color:var(--mute);margin:8px 0}
+.legend b{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:4px;border:1px solid var(--line)}
+/* print render */
+.pr{position:absolute;left:0;top:0;z-index:-5;width:1480px;background:#fff;color:#101a1f;padding:0;--bg:#fff;--ink:#101a1f;--mute:#5b6a70;--line:#d9e2e5;--kai:#3fb4c2;--kaiInk:#05343a;--col:#fff;--pvp:#c2185b;--band:#0f3b44;--soft:#eef8f9;--subk:#e3f4f6}
+.pr .colhead{border-radius:0}.pr .ch .addc{display:none}.pr .hdw{padding-bottom:4px}.pr .col{border-right:1px dashed #d9e2e5}
+.pr th.lv{position:static}
+.pr td.e:empty::after{content:none}
+.pr .scroll{overflow:visible;border:0}
+.pr .n{font-size:10px}
+.pr .st{font-size:13px}
+</style>
+<main class="sheet" id="sheet"></main>
+
+<style>
+.ov{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center}
+.ov.on{display:flex}
+.dlg{background:var(--bg);color:var(--ink);width:min(640px,100%);max-height:92vh;overflow:auto;border-radius:14px 14px 0 0;padding:16px}
+@media(min-width:700px){.ov{align-items:center}.dlg{border-radius:14px}}
+.dlg h3{margin:0 0 10px;font-size:18px}
+.dlg label{display:block;font-size:13px;font-weight:700;margin:10px 0 4px}
+.dlg input[type=text],.dlg textarea{width:100%;font-size:16px;padding:8px 10px;border:2px solid var(--line);border-radius:8px;background:var(--bg)}
+.dlg input:focus,.dlg textarea:focus,.dlg button:focus-visible{outline:3px solid var(--kai);outline-offset:1px}
+.dlg textarea{min-height:90px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mem{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;margin-bottom:6px}
+.sw{display:flex;gap:4px}
+.sw button{width:36px;height:40px;border-radius:6px;border:2px solid var(--line);cursor:pointer;font-size:12px;font-weight:700;background:var(--bg)}
+.sw button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px}
+.sw .red{background:#e53935;color:#fff}.sw .green{background:#2e7d32;color:#fff}.sw .yellow{background:#fdd835;color:#222}.sw .blue{background:#1e88e5;color:#fff}
+.x{width:40px;height:40px;border-radius:6px;border:2px solid var(--line);background:var(--bg);cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.row button{height:44px;padding:0 14px;border-radius:8px;border:2px solid var(--line);background:var(--bg);cursor:pointer}
+.row button.ok{background:var(--band);color:#fff;border-color:var(--band);margin-left:auto}
+.row button.del{color:#c62828}
+.hint{font-size:12px;color:var(--mute);margin:4px 0 0}
+.tw{margin:8px 0 0;padding:8px 10px;border-left:4px solid #c62828;background:#fdecec;color:#8b0000;font-size:13px;font-weight:700}
+.row button.del2{background:#c62828;border-color:#c62828}
+.mem{grid-template-columns:minmax(0,1fr) auto auto auto auto!important}
+.sel2{height:40px;font-size:16px;border:2px solid var(--line);border-radius:6px;background:var(--bg);padding:0 6px;max-width:100%}
+.ros{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:6px;margin-top:8px;max-height:56vh;overflow:auto}
+.rr{display:grid!important;grid-template-columns:2.2em minmax(0,1fr) auto;align-items:center;gap:6px;margin:0!important;font-weight:400!important}
+.rr b{text-align:right;font-size:16px}.rr input{height:40px;font-size:16px;padding:0 8px;border:2px solid var(--line);border-radius:6px;background:var(--bg)}
+.rr small{color:var(--mute);font-size:12px}
+@media(max-width:620px){.mem{grid-template-columns:1fr auto auto!important}.mem .sw{grid-column:1/-1}}
+.nudge{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px;font-size:13px}
+.nudge button{min-height:36px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer}
+.ctbox ul{margin:8px 0 0;padding:6px 10px 6px 26px;background:var(--soft);border-radius:8px;font-size:13px}
+.ctbox li.w{color:#c62828;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chips button{min-height:36px;padding:0 10px;border-radius:18px;border:1px solid var(--line);background:var(--soft);cursor:pointer;font-size:14px}
+.nk{margin-top:8px}.nk summary{cursor:pointer;font-size:14px;font-weight:700;padding:6px 0}
+.ck{display:inline-flex!important;align-items:center;gap:6px;margin:0!important;font-weight:400!important;font-size:14px!important}
+.ck input{width:20px;height:20px}
+.clipbar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#ffd84d;color:#222;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;box-shadow:0 -2px 10px rgba(0,0,0,.2)}
+.clipbar div{flex:1 1 220px}.clipbar b{display:block}.clipbar span{font-size:13px}
+.clipbar label{font-size:13px;display:flex;align-items:center;gap:6px}
+.clipbar input{width:7em;height:40px;font-size:16px;padding:0 8px;border-radius:6px;border:2px solid #222}
+.clipbar button{height:44px;padding:0 14px;border-radius:8px;border:2px solid #222;background:#fff;color:#222;cursor:pointer}
+.clipbar[hidden]{display:none}
+body.view #tpl,body.view #wipe,body.view #ros,body.view #undo,body.view #redo,body.view #lvl,body.view #tms,body.view #meta,body.view #paper,body.view #zoom,body.view #pdf,body.view .add,body.view #msg{display:none}
+body.view .bar{position:static}
+body.view .bar h1{flex-basis:auto;font-size:17px}
+body.view .bar input{flex:1 1 100%;width:auto}
+body.view td.e:empty::after{content:none}
+body.view .ph h2{font-size:24px}
+body.view .nt{gap:6px}body.view .nt p{font-size:13px;padding:6px 10px}
+.vs{display:flex;gap:6px;margin:10px 0}
+.vs button{flex:1;height:44px;border-radius:8px;border:2px solid var(--line);background:var(--bg);font-size:14px;cursor:pointer}
+.vs button[aria-pressed=true]{background:var(--band);color:#fff;border-color:var(--band)}
+.vq{margin:8px 0;font-size:14px;color:var(--mute)}
+.vl{margin:0 0 12px}
+.vl h3{position:sticky;top:0;z-index:1;margin:0;padding:6px 10px;background:var(--band);color:#eafcff;font-size:17px;border-radius:8px 8px 0 0}
+.vc{border:1px solid var(--line);border-top:0;padding:8px 10px;background:var(--col)}
+.vc:last-child{border-radius:0 0 8px 8px}
+.vc.k{background:var(--kai);color:var(--kaiInk);border-color:transparent;border-bottom:1px solid rgba(0,0,0,.12)}
+.vc.p{background:var(--pvp);color:#fff;border-color:transparent}
+.vc.big{border:1px solid var(--line);border-radius:8px}
+.vt{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.vt b{font-size:22px;font-weight:800}
+.vt span{font-size:16px;font-weight:800}
+.vt i{font-style:normal;font-size:13px;font-weight:700;opacity:.8}
+.vt em{font-style:normal;margin-left:auto;font-size:14px;font-weight:700}
+.vc .m{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.vc .m span{padding:2px 8px;border-radius:4px;background:rgba(127,127,127,.14);font-size:15px}
+.vc .m span.bk{font-style:italic;opacity:.75}
+.vc .m span.red{background:#e53935;color:#fff}.vc .m span.green{background:#2e7d32;color:#fff}.vc .m span.yellow{background:#fdd835;color:#222}.vc .m span.blue{background:#1e88e5;color:#fff}.vc .m span.white{background:#fff;color:#222;box-shadow:inset 0 0 0 1px #888}
+.vc .m span.ctw{outline:2px solid #c62828;outline-offset:-1px;color:#c62828;background:#fff;font-weight:700}
+.vc .m span.me{outline:3px solid #ffb300;outline-offset:1px;font-weight:800}
+.vc .n{font-size:13px;margin:6px 0 0;padding-left:18px}
+.vc .n li.r{color:#c62828;font-weight:700}.vc.k .n li.r{color:#7a0000}
+.foot2{margin:16px 0;font-size:13px;color:var(--mute)}
+.ph.sm{border-radius:10px;padding:12px 14px}.ph.sm h2{font-size:22px}
+.vn{margin:8px 0;border:1px solid var(--line);border-radius:8px;padding:0 10px}.vn summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}.vn .nt{margin:0 0 10px}
+body.pasting{padding-bottom:90px}
+body.pasting .cd{cursor:copy}
+body.pasting td.e{cursor:copy}
+body.pasting td.e:hover{background:#fff4c2}
+.cw.hit .c{outline:3px solid #ffb300;outline-offset:1px}
+.cw.dim{opacity:.35}
+.chk p{margin:6px 0}.chk p.w,.ppl li.w{color:#c62828;font-weight:700}
+.chk details{margin:6px 0;font-size:14px}
+.ppl{display:grid;gap:8px;margin:10px 0;max-height:46vh;overflow:auto}
+.ppl section{border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.ppl h4{margin:0;font-size:15px;display:flex;gap:8px;align-items:baseline;border:0;padding:0}
+.ppl h4 small{color:var(--mute);font-weight:400}.ppl h4 span{margin-left:auto;font-size:12px;color:var(--mute);font-weight:400}
+.ppl ol{margin:4px 0 0;padding-left:20px;font-size:14px}
+.ppl li.bk{color:var(--mute)}
+.dlg h4{margin:18px 0 2px;font-size:15px;border-top:1px solid var(--line);padding-top:12px}
+.plist{margin-top:8px;display:grid;gap:6px;max-height:240px;overflow:auto}
+.pl{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;padding:6px 8px;border:1px solid var(--line);border-radius:8px}
+.pl b{display:block;overflow-wrap:anywhere}.pl small{color:var(--mute);font-size:12px}
+.pl button{height:40px;padding:0 12px;border-radius:8px;border:2px solid var(--line);background:var(--bg);cursor:pointer}
+.pl button.del,.row button.del{color:#c62828}
+.conf{background:var(--soft);border:2px solid var(--pvp);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.conf p{margin:0}
+.filebtn{display:inline-flex!important;align-items:center;height:44px;padding:0 14px!important;margin:0!important;border-radius:8px;border:2px solid var(--line);cursor:pointer;font-size:16px!important;font-weight:400!important}
+.filebtn input{position:absolute;opacity:0;width:1px;height:1px}
+.filebtn:focus-within{outline:3px solid var(--kai)}
+.dlg.kk .mem .sw{display:none}
+.dlg:not(.kk) #kcolw{display:none}
+.sw .white{background:#fff;color:#222;border-color:#888}
+.sw .white{background:#fff;color:#222;border-color:#888}
+.dlg.kk .mem{grid-template-columns:minmax(0,1fr) auto}
+@media(max-width:520px){.mem{grid-template-columns:1fr auto}.mem .sw{grid-column:1/-1}.two{grid-template-columns:1fr}}
+</style>
+<div class="ov" id="ov"><div class="dlg" id="dlg" role="dialog" aria-modal="true"></div></div>
+
+<script>
+{
+// 色：赤緑黄青はマルチボス・階層どちらも、白は階層だけ。「なし」は色を付けない
+const COL=[['red','赤'],['green','緑'],['yellow','黄'],['blue','青'],['','なし']];
+const KCOL=[['red','赤'],['green','緑'],['yellow','黄'],['blue','青'],['white','白'],['','なし']];
+const ORD={red:0,green:1,yellow:2,blue:3,white:4,'':5};
+const KEY='sakusen-maker-v2',OLDKEY='sakusen-maker-v1';
+const ROSTER_N=20;
+// 名簿：1〜20番。マスのメンバーは番号（p）で名簿につながる
+const pName=no=>{const r=(state&&state.roster||[]).find(r=>r.no===no);return r&&r.name?r.name:`${no}番`};
+const memName=v=>v.p?pName(v.p):normName(v.n||'').name;
+const memKey=v=>v.p?'#'+v.p:normName(v.n||'').name;
+const memBk=v=>v.p?!!v.bk:normName(v.n||'').bk;
+const memText=v=>{if(!v.p)return String(v.n||'');const nm=pName(v.p);const t=`${/\d+$/.test(nm)?nm:nm+' '+v.p}${v.pos?`（${v.pos}）`:''}`;return v.bk?`（${t}）`:t};
+function migrate(st){
+  const all=[];st.items.forEach(it=>{const bs=it.type==='lv'?[it.c,it.k]:it.type==='pvp'?[it.cells]:[];bs.forEach(b=>Object.values(b).forEach(c=>(c.m||[]).forEach(v=>all.push(v))))});
+  if(!Array.isArray(st.roster)||!st.roster.length){
+    const cnt=new Map();all.forEach(v=>{if(v.p)return;const z=normName(v.n||'');if(!z.name)return;const m=cnt.get(z.name)||new Map();String(z.num||'').split('/').filter(Boolean).forEach(n=>m.set(+n,(m.get(+n)||0)+1));m.tot=(m.tot||0)+1;cnt.set(z.name,m)});
+    const used=new Map();
+    const names=[...cnt.entries()].map(([name,m])=>({name,best:[...m.entries()].filter(([n])=>n>=1&&n<=ROSTER_N).sort((a,b)=>b[1]-a[1]),tot:m.tot})).sort((a,b)=>b.tot-a.tot);
+    // 番号の多い組み合わせから順に決める
+    const pairs=names.flatMap(x=>x.best.map(([n,c])=>({name:x.name,n,c}))).sort((a,b)=>b.c-a.c);
+    const got=new Map();pairs.forEach(q=>{if(got.has(q.name)||used.has(q.n))return;got.set(q.name,q.n);used.set(q.n,q.name)});
+    let free=1;names.forEach(x=>{if(got.has(x.name))return;while(used.has(free)&&free<=ROSTER_N)free++;if(free<=ROSTER_N){got.set(x.name,free);used.set(free,x.name)}});
+    st.roster=Array.from({length:ROSTER_N},(_,i)=>({no:i+1,name:used.get(i+1)||''}));
+  }
+  const byName=new Map(st.roster.filter(r=>r.name).map(r=>[r.name,r.no]));
+  st.items.forEach(it=>{const bs=it.type==='lv'?[it.c,it.k]:it.type==='pvp'?[it.cells]:[];bs.forEach(b=>Object.values(b).forEach(c=>{c.m=(c.m||[]).map(v=>{if(v.p)return v;const z=normName(v.n||'');const no=byName.get(z.name);return no?{p:no,bk:z.bk,pos:z.pos,col:v.col||''}:v})}))});
+  return st;
+}
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=i=>document.getElementById(i);
+// テンプレ：Lvごとにマルチボス（3人）と階層（2人）。班は階段のように順番に使う
+const TPL={teams:9,maxLv:20,first:'0:14',gap:'1:06',toK:'0:34',tc:'0:24',tk:'0:30',nc:3,nk:2,auto:true};
+const defRoster=()=>Array.from({length:ROSTER_N},(_,i)=>({no:i+1,name:'メンバー'+(i+1)}));
+function makeItems(o,roster,ct){
+  const N=Math.min(10,Math.max(1,+o.teams||9)),items=[],stages=[];
+  const f=sec(o.first)<1e9?sec(o.first):14,g=sec(o.gap)<1e9?sec(o.gap):66,dk=sec(o.toK)<1e9?sec(o.toK):34;
+  for(let n=1;n<=o.maxLv;n++){
+    const it={type:'lv',lv:'Lv'+n,c:{},k:{}};
+    const lc=((2*n-2)%N)+1,lk=((2*n-1)%N)+1,sc=f+(n-1)*g,sk=sc+dk;
+    it.c[lc]={st:mmss(sc),t:o.tc,m:[],notes:[]};it.k[lk]={st:mmss(sk),t:o.tk,m:[],notes:[]};
+    stages.push({cell:it.c[lc],s:sc,need:+o.nc||0},{cell:it.k[lk],s:sk,need:+o.nk||0});
+    items.push(it);
+  }
+  let short=0;
+  if(o.auto){
+    // クールタイムが明けている人から、入った回数が少ない順に入れる
+    const last=new Map(),cnt=new Map();
+    stages.sort((a,b)=>a.s-b.s).forEach(st=>{
+      const cand=roster.filter(r=>r.name||true).map(r=>r.no).filter(no=>!last.has(no)||st.s>=last.get(no)+ct)
+        .sort((a,b)=>(cnt.get(a)||0)-(cnt.get(b)||0)||(last.has(a)?last.get(a):-1)-(last.has(b)?last.get(b):-1)||a-b);
+      const pick=cand.slice(0,st.need);if(pick.length<st.need)short++;
+      pick.forEach(no=>{last.set(no,st.s);cnt.set(no,(cnt.get(no)||0)+1)});
+      st.cell.m=pick.map(no=>({p:no,bk:false,pos:'',col:''}));
+    });
+  }
+  return {items,short,teams:N};
+}
+const defNotes=()=>['色ボス担当：上⇒1stボス／中⇒2ndボス／下⇒3rdボス','（ ）の人は予備凸。問題なく開いたのを確認できたらリタイアして戻ってきてください。','!Lv20以降はスコアが増えないのに、ボスは強くなります。Lvの上げすぎに注意。'];
+function seed(){
+  const roster=defRoster();const r=makeItems(TPL,roster,300);
+  return {v:2,title:'作戦表',sub:'',teams:r.teams,ct:'5:00',roster,notes:defNotes(),items:r.items};
+}
+let state,hist=[];
+function load(d){let v=null;try{v=d&&d.items&&d.v===2?d:JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}if(!v||!v.items||v.v!==2){if(v&&v.items){try{if(!localStorage.getItem(OLDKEY))localStorage.setItem(OLDKEY,JSON.stringify(v))}catch(e){}}v=seed()}v.items=v.items.filter(x=>x.type!=='div');v.teams=Math.min(10,Math.max(1,+v.teams||9));return migrate(v)}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+let fut=[];
+function commit(fn){hist.push(JSON.stringify(state));if(hist.length>60)hist.shift();fut=[];fn();save();draw()}
+$('undo').onclick=()=>{if(!hist.length){msg('これ以上戻せません');return}fut.push(JSON.stringify(state));state=JSON.parse(hist.pop());save();draw();msg('1つ前に戻しました')};
+$('redo').onclick=()=>{if(!fut.length){msg('やり直せる操作がありません');return}hist.push(JSON.stringify(state));state=JSON.parse(fut.pop());save();draw();msg('やり直しました')};
+const msg=t=>{$('msg').textContent=t};
+
+const lab={c:'マ',k:'階',p:'PVP'};
+function cellHTML(kind,cell){
+  if(!cell)return '';
+  let m=cell.m||[];
+  if(kind==='c')m=m.map((x,i)=>[x,i]).sort((a,b)=>(ORD[a[0].col||'']-ORD[b[0].col||''])||a[1]-b[1]).map(a=>a[0]);
+  const nums=m.map(x=>(String(x.n).match(/\d+/g)||[]).join(',')).join(',');
+  return `<div class="c ${kind}">${cell.st?`<div class="st">${esc(cell.st)}〜</div>`:''}<div class="t"><i>${lab[kind]}</i><span>${esc(cell.t)}</span></div>${m.length?`<div class="m">${m.map(x=>`<span class="${kind==='c'?esc(x.col||''):''}">${esc(x.n).replace(/（(.+?)）/g,'<em>（$1）</em>')}</span>`).join('')}</div>`:''}${cell.notes&&cell.notes.length?`<ul class="n">${cell.notes.map(s=>`<li${s[0]==='★'?' class="r"':''}>${esc(s)}</li>`).join('')}</ul>`:''}</div>`;
+}
+const lanes=()=>Array.from({length:state.teams},(_,i)=>i+1);
+const sec=v=>{const m=String(v||'').match(/(\d+):(\d+)/);return m?(+m[1])*60+(+m[2]):1e9};
+const mmss=t=>`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`;
+const shiftT=(st,d)=>{const t=sec(st);return t>=1e9||!d?st:mmss(Math.max(0,t+d))};
+const parseShift=v=>{const m=String(v||'').trim().match(/^([+\-−]?)(\d+):(\d{1,2})$/);if(!m)return 0;return (m[1]==='-'||m[1]==='−'?-1:1)*((+m[2])*60+(+m[3]))};
+const clone=o=>JSON.parse(JSON.stringify(o));
+const K=0.35,GAP=4;
+function cards(){
+  const out=[];
+  state.items.forEach((it,ix)=>{
+    if(it.type==='lv')['c','k'].forEach(k=>Object.entries(it[k]).forEach(([l,c])=>out.push({ix,kind:k,l:+l,cell:c,nm:it.lv})));
+    else if(it.type==='pvp')Object.entries(it.cells).forEach(([l,c])=>out.push({ix,kind:'p',l:+l,cell:c,nm:'PVP'}));
+  });
+  return out;
+}
+function cardHTML(x,mt){
+  const c=x.cell;let m=c.m||[];
+  if(x.kind==='c')m=m.map((v,i)=>[v,i]).sort((a,b)=>(ORD[a[0].col||'']-ORD[b[0].col||''])||a[1]-b[1]).map(a=>a[0]);
+  return `<div class="cd ${x.kind}${x.kind==='k'&&c.col?' kc-'+esc(c.col):''}" draggable="true" style="margin-top:${mt||0}px" data-a="cell" data-i="${x.ix}" data-k="${x.kind}" data-l="${x.l}" data-t="${sec(c.st)}"><div class="hd"><span class="st">${c.st?esc(c.st):'--:--'}</span><span class="tm">${esc(c.t)}</span></div>${x.kind==='p'?'':`<div class="lb">${kindName[x.kind]}</div>`}${m.length?`<div class="m">${m.map(v=>{const w=CTW.has(`${x.ix}|${x.kind}|${x.l}|${memKey(v)}`);return `<span class="${x.kind==='c'?esc(v.col||''):''}${memBk(v)?' bk':''}${w?' ctw':''}"${w?' title="クールタイムが明けていません"':''}>${w?'⚠':''}${esc(memText(v))}</span>`}).join('')}</div>`:''}${c.notes&&c.notes.length?`<ul class="n">${c.notes.map(t=>`<li${t[0]==='★'?' class="r"':''}>${esc(t)}</li>`).join('')}</ul>`:''}</div>`;
+}
+const STEP=12;
+// 1つのLvは1行。開始時間が遅いカードほど少しだけ下にずらす（同じ時間は同じ高さ）
+function bodyHTML(ix){
+  const it=state.items[ix],L=lanes();
+  let list=[],nm;
+  if(it.type==='pvp'){nm='PVP';L.forEach(l=>it.cells[l]&&list.push({ix,l,kind:'p',cell:it.cells[l],nm}))}
+  else{nm=it.lv;L.forEach(l=>{['c','k'].forEach(k=>it[k][l]&&list.push({ix,l,kind:k,cell:it[k][l],nm}))})}
+  const times=[...new Set(list.map(x=>sec(x.cell.st)))].sort((a,b)=>a-b);
+  const rank=x=>times.indexOf(sec(x.cell.st));
+  const add=it.type==='pvp'?'p':'?';
+  const tds=L.map(l=>{
+    const mine=list.filter(x=>x.l===l).sort((a,b)=>rank(a)-rank(b));let prev=-1;
+    return `<td class="e" data-a="cell" data-i="${ix}" data-k="${add}" data-l="${l}">${mine.map(x=>{const r=rank(x),mt=prev<0?r*STEP:Math.max(4,(r-prev)*STEP);prev=r;return cardHTML(x,mt)}).join('')}</td>`;
+  }).join('');
+  return `<tbody class="g"><tr><th class="lv e" data-a="row" data-i="${ix}">${esc(nm)}</th>${tds}</tr></tbody>`;
+}
+const tableHTML=ids=>`<div class="scroll"><table><colgroup><col style="width:52px"><col span="${state.teams}"></colgroup><thead><tr><th class="lv">Lv</th>${lanes().map(l=>`<th>${l}班</th>`).join('')}</tr></thead>${ids.map(bodyHTML).join('')}</table></div>`;
+const hiddenCount=()=>cards().filter(x=>x.l>state.teams).length;
+const headHTML=()=>`<div class="ph"><h2>${esc(state.title)}</h2><p>${esc(state.sub)}</p></div><div class="nt">${state.notes.filter(Boolean).map(s=>s[0]==='!'?`<p class="w">${esc(s.slice(1))}</p>`:`<p>${esc(s)}</p>`).join('')}</div>`;
+const legend=`<div class="legend"><span>マルチボス（人ごと）：</span>${COL.filter(c=>c[0]).map(([c,n])=>`<span><b style="background:${{red:'#e53935',green:'#2e7d32',yellow:'#fdd835',blue:'#1e88e5'}[c]}"></b>${n}</span>`).join('')}<span>（赤→緑→黄→青の順に並びます）</span><span>階層（マスごと）：赤・緑・黄・青・白</span><span>⚠＝クールタイムが明けていない人</span></div>`;
+/* スマホ＝見る専用 */
+// 指で操作する小さい画面（スマホ）だけを見る専用にする。パソコンの狭い画面は編集用のまま
+const PHONE=matchMedia('(max-width:760px) and (pointer:coarse)');
+const pref=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+const viewMode=()=>PHONE.matches&&pref('sakusen-phone-edit')!=='1';
+let vStyle=pref('sakusen-view-style')||'list';
+function chipsHTML(x,q){const c=x.cell;let m=c.m||[];
+  if(x.kind==='c')m=m.map((v,i)=>[v,i]).sort((a,b)=>(ORD[a[0].col||'']-ORD[b[0].col||''])||a[1]-b[1]).map(a=>a[0]);
+  return m.length?`<div class="m">${m.map(v=>{const w=CTW.has(`${x.ix}|${x.kind}|${x.l}|${memKey(v)}`);const tx=memText(v);const hl=q&&tx.toLowerCase().includes(q);return `<span class="${x.kind==='c'?esc(v.col||''):''}${memBk(v)?' bk':''}${w?' ctw':''}${hl?' me':''}">${w?'⚠':''}${esc(tx)}</span>`}).join('')}</div>`:''}
+function listCardInner(x,q){const c=x.cell;return `<div class="vt"><b>${c.st?esc(c.st):'--:--'}</b><span>${x.l}班</span><i>${x.kind==='p'?'PVP':kindName[x.kind]}</i><em>${esc(c.t)}</em></div>${chipsHTML(x,q)}${c.notes&&c.notes.length?`<ul class="n">${c.notes.map(t=>`<li${t[0]==='★'?' class="r"':''}>${esc(t)}</li>`).join('')}</ul>`:''}`}
+function listHTML(){
+  const q=($('q').value||'').trim().toLowerCase();let hit=0;
+  const body=state.items.map((it,ix)=>{
+    if(it.type==='div')return '';
+    let cs=[];
+    if(it.type==='pvp')Object.entries(it.cells).forEach(([l,c])=>+l<=state.teams&&cs.push({ix,kind:'p',l:+l,cell:c,nm:'PVP'}));
+    else ['c','k'].forEach(k=>Object.entries(it[k]).forEach(([l,c])=>+l<=state.teams&&cs.push({ix,kind:k,l:+l,cell:c,nm:it.lv})));
+    cs.sort((a,b)=>sec(a.cell.st)-sec(b.cell.st)||a.l-b.l);
+    if(q)cs=cs.filter(x=>[x.l+'班',...(x.cell.m||[]).map(memText),...(x.cell.notes||[])].join(' ').toLowerCase().includes(q));
+    hit+=cs.length;if(!cs.length)return '';
+    return `<section class="vl"><h3>${esc(it.type==='pvp'?'PVP':it.lv)}</h3>${cs.map(x=>`<div class="vc ${x.kind}${x.kind==='k'&&x.cell.col?' kc-'+esc(x.cell.col):''}">${listCardInner(x,q)}</div>`).join('')}</section>`;
+  }).join('');
+  return (q?`<p class="vq">「${esc($('q').value.trim())}」が入っている担当：${hit}件</p>`:'')+(body||'<p class="vq">見つかりませんでした。</p>');
+}
+function draw(){
+  document.body.classList.toggle('view',viewMode());
+  if(viewMode()){
+    people();const ctn=CTW.size;
+    const nts=state.notes.filter(Boolean);
+    $('sheet').innerHTML=`<div class="ph sm"><h2>${esc(state.title)}</h2><p>${esc(state.sub)}</p></div>${nts.length?`<details class="vn"><summary>注意書き（${nts.length}件）</summary><div class="nt">${nts.map(t=>t[0]==='!'?`<p class="w">${esc(t.slice(1))}</p>`:`<p>${esc(t)}</p>`).join('')}</div></details>`:''}<div class="vs" role="group" aria-label="表示のしかた"><button type="button" data-a="vs" data-v="list" aria-pressed="${vStyle==='list'}">時間順リスト</button><button type="button" data-a="vs" data-v="table" aria-pressed="${vStyle==='table'}">表（横にスクロール）</button></div>`
+      +(ctn?`<p class="warnline"><button type="button" class="lk" data-a="ppl">⚠ クールタイムが明けないうちに入る配置が ${ctn}件</button></p>`:'')
+      +(vStyle==='list'?listHTML():legend+tableHTML(state.items.map((_,i)=>i).filter(i=>state.items[i].type!=='div')))
+      +`<p class="foot2"><button type="button" class="lk" data-a="pedit">スマホで編集する（パソコン向けの画面）</button></p>`;
+    if(vStyle!=='list')hlite();
+    return;
+  }
+  people();const ctn=CTW.size;
+  const hc=hiddenCount(),ids=state.items.map((_,i)=>i).filter(i=>state.items[i].type!=='div');
+  $('sheet').innerHTML=`<div class="hdw">${headHTML()}</div>`+legend+(ctn?`<p class="warnline"><button type="button" class="lk" data-a="ppl">⚠ クールタイム（入ってから${esc(mmss(ctSec()))}）が明けないうちに入る配置が ${ctn}件 あります。タップで確認</button></p>`:'')+(hc?`<p class="warnline">班の数を減らしたため、${state.teams+1}班以降の${hc}マスは表示していません（班の数を戻すとまた出ます）。</p>`:'')+tableHTML(ids)+`<div class="add"><button type="button" data-a="addend" data-t="lv">＋ Lvを追加</button><button type="button" data-a="addend" data-t="pvp">＋ PVPを追加</button></div>`;
+  $('tms').value=String(state.teams);
+  if(PHONE.matches)$('sheet').insertAdjacentHTML('beforeend',`<p class="foot2"><button type="button" class="lk" data-a="pview">見る用の画面に戻す</button></p>`);
+  $('undo').disabled=!hist.length;$('redo').disabled=!fut.length;hlite();
+}
+const newItem=t=>{
+  if(t==='pvp')return {type:'pvp',cells:{}};
+  const lvs=state.items.filter(x=>x.type==='lv').map(x=>parseInt(String(x.lv).replace(/\D/g,''))||0);
+  return {type:'lv',lv:'Lv'+((Math.max(0,...lvs))+1),c:{},k:{}};
+};
+$('sheet').addEventListener('click',e=>{
+  const el=e.target.closest('[data-a]');if(!el)return;
+  const a=el.dataset.a;
+  if(a==='vs'){vStyle=el.dataset.v;pref('sakusen-view-style',vStyle);draw();return}
+  if(a==='pedit'){pref('sakusen-phone-edit','1');draw();msg('編集用の画面にしました');return}
+  if(a==='pview'){pref('sakusen-phone-edit','0');draw();return}
+  if(a==='ppl'){$('ppl').click();return}
+  if(viewMode()){if(a==='cell'&&el.classList.contains('cd'))showCard(+el.dataset.i,el.dataset.k,+el.dataset.l);return}
+  if(a==='cell'&&clip){pasteTo(+el.dataset.i,el.dataset.k,+el.dataset.l);return}
+  if(a==='cell')editCell(+el.dataset.i,el.dataset.k,+el.dataset.l);
+  else if(a==='row')editRow(+el.dataset.i);
+  else if(a==='ppl')$('ppl').click();
+  else if(a==='add')addDialog(+el.dataset.l);
+  else if(a==='addend')commit(()=>state.items.push(newItem(el.dataset.t)));
+});
+
+function addDialog(l){
+  const opts=state.items.map((it,i)=>it.type==='div'?'':`<option value="${i}">${esc(it.type==='pvp'?'PVP':it.lv)}</option>`).join('');
+  open(`<h3>${l}班に${clip?'貼り付け':'マスを追加'}</h3>
+  <label for="f-lvs">どのLv？</label><select id="f-lvs" class="sel">${opts}<option value="new">＋ 新しいLvを作る</option></select>
+  <label>種類</label><div class="sw" role="group" aria-label="種類" id="kd"><button type="button" data-kd="c" aria-pressed="true" style="width:auto;padding:0 14px">マルチボス</button><button type="button" data-kd="k" aria-pressed="false" style="width:auto;padding:0 14px;background:var(--kai);color:var(--kaiInk)">階層</button></div>
+  <p class="hint">すでにそのマスがある場合は、そのマスを開きます。</p>
+  <div class="row"><button type="button" id="cn">やめる</button><button type="button" class="ok" id="ok">${clip?'ここに貼る':'次へ'}</button></div>`,'#f-lvs');
+  let kd='c';$('kd').addEventListener('click',e=>{const b=e.target.closest('[data-kd]');if(!b)return;$('kd').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));kd=b.dataset.kd});
+  $('cn').onclick=close;
+  $('ok').onclick=()=>{let v=$('f-lvs').value;let ix;
+    if(v==='new'){commit(()=>state.items.push(newItem('lv')));ix=state.items.length-1}else ix=+v;
+    const it=state.items[ix];const k=it.type==='pvp'?'p':kd;close();
+    if(clip)pasteTo(ix,k,l);else editCell(ix,k,l);};
+}
+function lvList(){
+  open(`<h3>Lvの一覧</h3><p class="hint">Lvの「編集」から、名前の変更・並べ替え・複製・削除ができます。</p>
+  <div class="plist">${state.items.map((it,i)=>{if(it.type==='div')return'';const n=it.type==='pvp'?Object.keys(it.cells).length:Object.keys(it.c).length+Object.keys(it.k).length;return `<div class="pl"><div><b>${esc(it.type==='pvp'?'PVP':it.lv)}</b><small>${n}マス</small></div><button type="button" data-ed="${i}">編集</button></div>`}).join('')}</div>
+  <div class="row"><button type="button" id="al">＋ Lvを追加</button><button type="button" id="ap">＋ PVPを追加</button><button type="button" class="ok" id="cn">閉じる</button></div>`,'#cn');
+  dlg.querySelector('.plist').addEventListener('click',e=>{const b=e.target.closest('[data-ed]');if(b)editRow(+b.dataset.ed)});
+  $('al').onclick=()=>{commit(()=>state.items.push(newItem('lv')));lvList();msg('Lvを追加しました。班の＋からマスを入れてください')};
+  $('ap').onclick=()=>{commit(()=>state.items.push(newItem('pvp')));lvList()};
+  $('cn').onclick=close;
+}
+/* dialogs */
+const ov=$('ov'),dlg=$('dlg');let back=null;
+function open(html,focus){back=document.activeElement;dlg.className='dlg';dlg.innerHTML=html;ov.classList.add('on');const f=dlg.querySelector(focus||'input,textarea,button');f&&f.focus()}
+function close(){ov.classList.remove('on');dlg.innerHTML='';back&&back.focus&&back.focus()}
+ov.addEventListener('click',e=>{if(e.target===ov)close()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&ov.classList.contains('on'))close()});
+const kindName={c:'マルチボス',k:'階層',p:'PVP'};
+function knownNames(){return state.roster.filter(r=>r.name)}
+function topTimers(){const m=new Map();cards().forEach(x=>{const t=String(x.cell.t||'').trim();if(t)m.set(t,(m.get(t)||0)+1)});return [...m.entries()].sort((a,b)=>b[1]-a[1]).slice(0,8).map(a=>a[0])}
+function memRow(x,kind){const opts=state.roster.map(r=>`<option value="${r.no}"${x.p===r.no?' selected':''}>${r.no} ${esc(r.name||'（名前なし）')}</option>`).join('');
+  return `<div class="mem" data-free="${x.p?'':esc(x.n||'')}"><select class="mp sel2" aria-label="メンバー"><option value="">— 選ぶ —</option>${opts}${!x.p&&x.n?`<option value="free" selected>${esc(x.n)}（名簿外）</option>`:''}</select><label class="ck"><input type="checkbox" class="mb"${x.bk?' checked':''}> 予備凸</label><select class="mpos sel2" aria-label="位置"><option value="">位置</option>${['左','中','右'].map(p=>`<option${x.pos===p?' selected':''}>${p}</option>`).join('')}</select><div class="sw" role="group" aria-label="色">${COL.map(([c,n])=>`<button type="button" class="${c}" data-c="${c}" aria-pressed="${(x.col||'')===c}">${n}</button>`).join('')}</div><button type="button" class="x" data-x aria-label="この人を消す">×</button></div>`}
+const readMem=r=>{const v=r.querySelector('.mp').value;const col=(r.querySelector('[aria-pressed=true]')||{dataset:{c:''}}).dataset.c||'';if(v==='free')return {n:r.dataset.free,col};if(!v)return null;return {p:+v,bk:r.querySelector('.mb').checked,pos:r.querySelector('.mpos').value,col}};
+function showCard(ix,kind,ln){
+  const it=state.items[ix];const c=(kind==='p'?it.cells:it[kind])[ln];if(!c)return;
+  const x={ix,kind,l:ln,cell:c,nm:it.type==='pvp'?'PVP':it.lv};
+  open(`<h3>${esc(x.nm)}・${ln}班</h3><div class="vc ${kind}${kind==='k'&&c.col?' kc-'+esc(c.col):''} big">${listCardInner(x,'')}</div><div class="row"><button type="button" class="ok" id="cn">閉じる</button></div>`,'#cn');
+  $('cn').onclick=close;
+}
+function editCell(ix,kind,ln){
+  const it=state.items[ix];
+  if(kind==='?'){kind=!it.c[ln]?'c':!it.k[ln]?'k':null;if(!kind){msg('この班のマスはマルチボスも階層も入っています。マスをタップして編集してください');return}}
+  let box=kind==='p'?it.cells:it[kind];const cell=box[ln]||{st:'',t:'',m:[],notes:[]};
+  const name=it.type==='pvp'?'PVP':it.lv;
+  const kindSel=it.type==='lv'?`<label>種類</label><div class="sw" role="group" aria-label="種類" id="kd"><button type="button" data-kd="c" aria-pressed="${kind==='c'}" style="width:auto;padding:0 14px">マルチボス</button><button type="button" data-kd="k" aria-pressed="${kind==='k'}" style="width:auto;padding:0 14px;background:var(--kai);color:var(--kaiInk)">階層</button></div>`:'';
+  const kcolSel=it.type==='lv'?`<div id="kcolw"><label>階層のマスの色</label><div class="sw" role="group" aria-label="階層のマスの色" id="kcol">${KCOL.map(([c,n])=>`<button type="button" class="${c}" data-kc="${c}" aria-pressed="${(kind==='k'?(cell.col||''):'')===c}" style="width:auto;padding:0 12px">${n}</button>`).join('')}</div></div>`:'';
+  open(`<h3>${esc(name)}・${ln}班</h3>${kindSel}${kcolSel}
+  <div class="two"><div><label for="f-st">開始（経過時間）</label><input type="text" id="f-st" value="${esc(cell.st)}" placeholder="例 1:18" inputmode="text"></div>
+  <div><label for="f-t">タイマー</label><input type="text" id="f-t" value="${esc(cell.t)}" placeholder="例 0:24"></div></div>
+  <div class="nudge" id="ndg" aria-label="開始時間の微調整"><span>開始を</span><button type="button" data-nd="-10">−10秒</button><button type="button" data-nd="-2">−2秒</button><button type="button" data-nd="2">＋2秒</button><button type="button" data-nd="10">＋10秒</button></div>
+  <div class="ctbox" id="ctb" aria-live="polite"></div>
+  <div class="chips" id="tch" aria-label="よく使うタイマー">${topTimers().map(t=>`<button type="button" data-tv="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+  ${kind!=='p'?`<label>メンバー</label><div id="mems">${(cell.m.length?cell.m:[{p:0,col:''}]).map(x=>memRow(x,kind)).join('')}</div>
+  <div class="row" style="margin-top:4px"><button type="button" id="addm">＋ 人を追加</button></div>
+  <details class="nk"><summary>名簿からタップで選ぶ</summary><div class="chips" id="nch">${knownNames().map(r=>`<button type="button" data-nv="${r.no}">${r.no} ${esc(r.name)}</button>`).join('')}</div><p class="hint">名前を変えたいときは、上の「メンバー（20人）」で直すと全部のマスに反映されます。</p></details>
+  <p class="hint">マルチボスは人ごとに色を付けます（付けなくても大丈夫です）。表では赤→緑→黄→青→なしの順に並びます。階層はマス全体に1色を付けます。</p>
+  `:''}
+  <label for="f-n">メモ（1行に1つ。先頭に★を付けると赤字）</label><textarea id="f-n">${esc((cell.notes||[]).join('\n'))}</textarea>
+  <div class="row">${box[ln]?'<button type="button" id="cpc">このマスをコピー</button>':''}${clip&&!box[ln]?'<button type="button" id="psc">コピーしたマスを貼る</button>':''}<button type="button" class="del" id="clr">このマスを空にする</button><button type="button" id="cn">やめる</button><button type="button" class="ok" id="ok">保存</button></div>`,'#f-st');
+  const mems=$('mems');
+  if(mems){
+    mems.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+      if(b.hasAttribute('data-x')){b.closest('.mem').remove();return}
+      if('c' in b.dataset){b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))}});
+    $('addm').onclick=()=>{mems.insertAdjacentHTML('beforeend',memRow({p:0,col:''},kind));mems.lastElementChild.querySelector('select').focus()};
+    $('nch').addEventListener('click',e=>{const b=e.target.closest('[data-nv]');if(!b)return;const no=b.dataset.nv;const empty=[...mems.querySelectorAll('.mp')].find(i=>!i.value);if(empty)empty.value=no;else mems.insertAdjacentHTML('beforeend',memRow({p:+no,col:''},kind));msg(pName(+no)+' を追加しました')});
+  }
+  $('tch').addEventListener('click',e=>{const b=e.target.closest('[data-tv]');if(b)$('f-t').value=b.dataset.tv});
+  $('ndg').addEventListener('click',e=>{const b=e.target.closest('[data-nd]');if(!b)return;const t=sec($('f-st').value);if(t>=1e9){msg('先に開始時間を入れてください');return}$('f-st').value=mmss(Math.max(0,t+ +b.dataset.nd));ctHelp()});
+  // クールタイムの目安：このマスのメンバーが前に入った時刻から、いつ入れるかを出す
+  const ctHelp=()=>{const box=$('ctb');if(!box)return;const st=sec($('f-st').value),ct=ctSec(),cb=!!state.ctBackup;
+    const ms=mems?[...mems.querySelectorAll('.mem')].map(readMem).filter(Boolean):[];
+    if(!ms.length||st>=1e9){box.innerHTML='';return}
+    const others=cards().filter(x=>!(x.ix===ix&&x.l===ln&&x.kind===kind));
+    let need=0;const rows=ms.map(v=>{const me={name:memName(v),key:memKey(v),bk:memBk(v)};if(me.bk&&!cb)return `<li>${esc(me.name)}：予備凸のため数えません</li>`;
+      const prev=others.flatMap(x=>(x.cell.m||[]).map(w=>({key:memKey(w),bk:memBk(w),s:sec(x.cell.st),x}))).filter(o=>o.key===me.key&&(cb||!o.bk)&&o.s<1e9&&o.s<=st).sort((a,b)=>b.s-a.s)[0];
+      if(!prev)return `<li>${esc(me.name)}：これより前の担当なし</li>`;
+      const ok=prev.s+ct;need=Math.max(need,ok);const bad=st<ok;
+      return `<li class="${bad?'w':''}">${bad?'⚠ ':''}${esc(me.name)}：前回 ${mmss(prev.s)}（${esc(prev.x.nm)}）→ CT明け ${mmss(ok)}</li>`}).join('');
+    box.innerHTML=`<ul>${rows}</ul>${need>st?`<div class="row" style="margin-top:4px"><button type="button" id="ctfix">開始を ${mmss(need)} にする（全員のCT明け）</button></div>`:''}`;
+    const f=$('ctfix');if(f)f.onclick=()=>{$('f-st').value=mmss(need);ctHelp()};
+  };
+  $('f-st').addEventListener('input',ctHelp);if(mems){mems.addEventListener('input',ctHelp);mems.addEventListener('change',ctHelp);mems.addEventListener('click',()=>setTimeout(ctHelp));$('nch').addEventListener('click',()=>setTimeout(ctHelp))}
+  ctHelp();
+  let nk=kind;const setK=k=>{nk=k;dlg.classList.toggle('kk',k!=='c')};setK(kind);
+  let kc=kind==='k'?(cell.col||''):'';const kcb=$('kcol');if(kcb)kcb.addEventListener('click',e=>{const b=e.target.closest('[data-kc]');if(!b)return;kcb.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));kc=b.dataset.kc});
+  const kd=$('kd');if(kd)kd.addEventListener('click',e=>{const b=e.target.closest('[data-kd]');if(!b)return;kd.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));setK(b.dataset.kd)});
+  $('cn').onclick=close;
+  if($('cpc'))$('cpc').onclick=()=>{startClip(kind,box[ln],`${name} ${kindName[kind]}・${ln}班`);close()};
+  if($('psc'))$('psc').onclick=()=>{close();pasteTo(ix,kind,ln)};
+  $('clr').onclick=()=>{commit(()=>{delete box[ln]});close();msg('マスを空にしました（元に戻すで復元できます）')};
+  $('ok').onclick=()=>{
+    const m=mems?[...mems.querySelectorAll('.mem')].map(readMem).filter(Boolean).map(v=>nk==='c'?v:{...v,col:''}):[];
+    const v={st:$('f-st').value.trim(),t:$('f-t').value.trim(),m,notes:$('f-n').value.split('\n').map(s=>s.trim()).filter(Boolean)};
+    if(nk==='k'&&kc)v.col=kc;
+    if(nk!==kind&&it[nk][ln]){msg('この班には、もう'+kindName[nk]+'のマスがあります');return}
+    commit(()=>{delete box[ln];if(!v.st&&!v.t&&!m.length&&!v.notes.length)return;(kind==='p'?it.cells:it[nk])[ln]=v});close();
+  };
+}
+function editRow(ix){
+  const it=state.items[ix];
+  const top=it.type==='div'?`<h3>時間・スコアの区切り</h3><div class="two"><div><label for="f-d">時間帯</label><input type="text" id="f-d" value="${esc(it.d)}" placeholder="例 0〜5分"></div><div><label for="f-s">目標スコア</label><input type="text" id="f-s" value="${esc(it.s)}" placeholder="例 900,000"></div></div>`
+   :it.type==='pvp'?'<h3>PVPの行</h3>':`<h3>Lvの行</h3><label for="f-lv">名前</label><input type="text" id="f-lv" value="${esc(it.lv)}">`;
+  open(`${top}
+  <label>並べ替え・追加</label>
+  <div class="row" style="margin-top:0"><button type="button" data-m="-1">↑ 上へ</button><button type="button" data-m="1">↓ 下へ</button></div>
+  ${it.type!=='div'?`<label for="f-sh">この行を下に複製（開始時間をずらす）</label><div class="row" style="margin-top:0;align-items:center"><input type="text" id="f-sh" value="+5:00" style="width:8em" aria-label="ずらす時間"><button type="button" id="dup">複製する</button></div><p class="hint">例：+5:00 で5分後、0:00 でそのまま。メンバーやメモもそのまま写ります。</p>`:''}
+  ${it.type!=='div'?`<label for="f-ms">このLvの開始時間をまとめてずらす</label><div class="row" style="margin-top:0;align-items:center"><input type="text" id="f-ms" value="" placeholder="例 +0:10 / -0:05" style="width:9em" aria-label="ずらす時間"><button type="button" id="mv">ずらす</button><label class="ck"><input type="checkbox" id="f-after"> 下のLvもぜんぶ</label></div>`:''}
+  <div class="row"><button type="button" data-ins="lv">下にLvを追加</button><button type="button" data-ins="pvp">下にPVP行</button></div>
+  <div class="row"><button type="button" class="del" id="rm">この行を消す</button><button type="button" id="cn">閉じる</button><button type="button" class="ok" id="ok">保存</button></div>`);
+  const apply=()=>{if(it.type==='div'){it.d=$('f-d').value.trim();it.s=$('f-s').value.trim()}else if(it.type==='lv'){it.lv=$('f-lv').value.trim()||it.lv}};
+  dlg.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const j=ix+ +b.dataset.m;if(j<0||j>=state.items.length)return;commit(()=>{apply();const [x]=state.items.splice(ix,1);state.items.splice(j,0,x)});close()});
+  dlg.querySelectorAll('[data-ins]').forEach(b=>b.onclick=()=>{commit(()=>{apply();state.items.splice(ix+1,0,newItem(b.dataset.ins))});close()});
+  $('rm').onclick=()=>{commit(()=>state.items.splice(ix,1));close();msg('行を消しました（元に戻すで復元できます）')};
+  if($('mv'))$('mv').onclick=()=>{const d=parseShift($('f-ms').value);if(!d){msg('「+0:10」のように入れてください');return}const all=$('f-after').checked;
+    commit(()=>{apply();state.items.forEach((x,j)=>{if(j<ix||(!all&&j!==ix))return;const bs=x.type==='pvp'?[x.cells]:x.type==='lv'?[x.c,x.k]:[];bs.forEach(b=>Object.values(b).forEach(c=>c.st=shiftT(c.st,d)))})});
+    close();msg(`開始時間を${$('f-ms')?'':''}${d>0?'+':'-'}${mmss(Math.abs(d))}ずらしました`)};
+  if($('dup'))$('dup').onclick=()=>{const d=parseShift($('f-sh').value);commit(()=>{apply();const x=clone(it);
+    if(x.type==='lv'){const m=String(x.lv).match(/^(.*?)(\d+)(\D*)$/);x.lv=m?m[1]+(+m[2]+1)+m[3]:x.lv+'（複製）';['c','k'].forEach(k=>Object.values(x[k]).forEach(c=>c.st=shiftT(c.st,d)))}
+    else Object.values(x.cells).forEach(c=>c.st=shiftT(c.st,d));
+    state.items.splice(ix+1,0,x)});close();msg('行を複製しました。ちがうところだけ直してください')};
+  $('cn').onclick=close;
+  $('ok').onclick=()=>{commit(apply);close()};
+}
+$('meta').onclick=()=>{
+  open(`<h3>タイトル・注意書き</h3><label for="f-ti">タイトル</label><input type="text" id="f-ti" value="${esc(state.title)}">
+  <label for="f-su">サブタイトル</label><input type="text" id="f-su" value="${esc(state.sub)}">
+  <label for="f-ct">クールタイム（入った瞬間から）</label><input type="text" id="f-ct" value="${esc(state.ct||'5:00')}" placeholder="5:00">
+  <label for="f-tm">班の数（1〜10）</label><input type="text" id="f-tm" inputmode="numeric" value="${state.teams}">
+  <label for="f-no">注意書き（1行に1つ。先頭に ! を付けると赤い線で強調）</label><textarea id="f-no" style="min-height:180px">${esc(state.notes.join('\n'))}</textarea>
+  <div class="row"><button type="button" id="cn">やめる</button><button type="button" class="ok" id="ok">保存</button></div>`);
+  $('cn').onclick=close;
+  $('ok').onclick=()=>{const tm=Math.min(10,Math.max(1,parseInt($('f-tm').value)||9));commit(()=>{state.title=$('f-ti').value.trim();state.ct=sec($('f-ct').value)<1e9?$('f-ct').value.trim():'5:00';state.sub=$('f-su').value.trim();state.teams=tm;state.notes=$('f-no').value.split('\n').map(s=>s.trim()).filter(Boolean)});close()};
+};
+/* データの受け渡し */
+let db=null,plans=null,plansErr='',plansTimer=null,canWrite=true;
+(async()=>{try{db=await window.claude?.use?.('db')}catch(e){db=null}
+  if(!db){plansErr='off';return}
+  plansTimer=setTimeout(()=>{if(!plans){plansErr='slow';refreshPlans()}},10000);
+  db.collection('plans').orderBy('updated','desc').limit(100).onSnapshot(q=>{
+    if(!q.metadata.fromCache){clearTimeout(plansTimer);plansErr=''}
+    plans=q.docs.map(d=>({id:d.id,...d.data()}));refreshPlans();
+  },e=>{clearTimeout(plansTimer);plansErr='err';refreshPlans()});
+})();
+const fmtT=t=>{try{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`}catch(e){return ''}};
+function refreshPlans(){
+  const box=$('plist');if(!box)return;
+  if(plansErr==='off'){box.innerHTML='<p class="hint">この表示では共有の保存場所を使えません（claude.ai にサインインして開くと使えます）。下のファイルか文字で受け渡してください。</p>';return}
+  if(!plans){box.innerHTML=`<p class="hint">${plansErr==='slow'?'共有の保存場所に接続できていません。少し待つか、ファイルで受け渡してください。':plansErr==='err'?'共有の保存場所を読み込めませんでした。':'読み込み中…'}</p>`;return}
+  box.innerHTML=plans.length?plans.map(p=>`<div class="pl"><div><b>${esc(p.name)}</b><small>${esc(fmtT(p.updated))} 保存</small></div><button type="button" data-ld="${esc(p.id)}">読み込む</button><button type="button" class="del" data-rm="${esc(p.id)}" aria-label="${esc(p.name)}を消す">消す</button></div>`).join(''):'<p class="hint">まだ何も保存されていません。</p>';
+}
+function confirmBox(text,okLabel,fn){
+  const c=$('conf');c.innerHTML=`<p>${esc(text)}</p><div class="row" style="margin-top:6px"><button type="button" id="c-no">やめる</button><button type="button" class="ok" id="c-yes">${esc(okLabel)}</button></div>`;c.hidden=false;
+  $('c-no').onclick=()=>{c.hidden=true};$('c-yes').onclick=()=>{c.hidden=true;fn()};$('c-yes').focus();
+}
+const useData=(v,label)=>{if(!v||!Array.isArray(v.items))throw 0;v.v=2;v.items=v.items.filter(x=>x.type!=='div');v.teams=Math.min(10,Math.max(1,+v.teams||9));migrate(v);commit(()=>{state=Object.assign({title:'',sub:'',teams:9,notes:[]},v)});close();msg(label+'を読み込みました（元に戻すで前の状態に戻せます）')};
+$('more').onclick=()=>{
+  open(`<h3>データの受け渡し</h3>
+  <div id="conf" class="conf" hidden></div>
+  <h4>① ファイルで渡す</h4>
+  <p class="hint">.json ファイルを保存して、Discord などで送れます。受け取った人は「ファイルを読み込む」で開きます。</p>
+  <div class="row" style="margin-top:4px"><button type="button" id="fs">ファイルに保存</button><label class="filebtn">ファイルを読み込む<input type="file" id="fl" accept=".json,application/json,text/plain"></label></div>
+  <h4>② 文字で渡す</h4>
+  <textarea id="f-js" style="min-height:90px;font-size:12px" aria-label="データ（文字）">${esc(JSON.stringify(state))}</textarea>
+  <div class="row" style="margin-top:4px"><button type="button" id="cp">コピー</button><button type="button" id="ld">貼り付けた文字を読み込む</button></div>
+  <div class="row">${(()=>{try{return localStorage.getItem(OLDKEY)}catch(e){return null}})()?'<button type="button" id="rs">前のバージョンで作ったデータを読み込む</button>':''}<button type="button" class="ok" id="cn">閉じる</button></div>`,'#f-pn');
+  refreshPlans();
+  $('cn').onclick=close;
+  if($('sv'))$('sv').onclick=async()=>{
+    const name=$('f-pn').value.trim();if(!name){msg('保存する名前を入れてください');return}
+    if(!db){msg('この表示では共有の保存場所を使えません');return}
+    const ex=(plans||[]).find(p=>p.name===name);
+    const go=async()=>{const b=$('sv');b.disabled=true;
+      try{const ref=ex?db.collection('plans').doc(ex.id):db.collection('plans').doc();await ref.set({name,data:JSON.stringify(state),updated:Date.now()});msg(`「${name}」を共有の保存場所に保存しました`)}
+      catch(e){msg(e&&e.code==='invalid_argument'?'保存する権限がありません。持ち主に共有で「参加者」以上にしてもらってください':e&&e.code==='quota_exceeded'?'保存場所がいっぱいです。古いものを消してください':'保存できませんでした。もう一度押してください')}
+      finally{b&&(b.disabled=false)}};
+    ex?confirmBox(`「${name}」はもうあります。上書きしますか？`,'上書きする',go):go();
+  };
+  if($('plist'))$('plist').addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b)return;
+    const p=(plans||[]).find(x=>x.id===(b.dataset.ld||b.dataset.rm));if(!p)return;
+    if(b.dataset.ld)confirmBox(`「${p.name}」を読み込むと、今の表は置き換わります（元に戻すで戻せます）。`,'読み込む',()=>{try{useData(JSON.parse(p.data),`「${p.name}」`)}catch(e){msg('このデータは読み込めませんでした')}});
+    else confirmBox(`「${p.name}」を共有の保存場所から消しますか？ 消すと元に戻せません。`,'消す',async()=>{try{await db.collection('plans').doc(p.id).delete();msg(`「${p.name}」を消しました`)}catch(e){msg(e&&e.code==='invalid_argument'?'消す権限がありません':'消せませんでした')}});
+  });
+  $('fs').onclick=async()=>{
+    try{await saveFile((state.title||'作戦表').replace(/[\\/:*?"<>|]/g,'')+'.json',JSON.stringify(state,null,1));msg('ファイルを保存しました')}
+    catch(e){msg(e&&e.code==='declined'?'保存をやめました':'ファイルを保存できませんでした。②の文字で渡してください')}
+  };
+  $('fl').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{useData(JSON.parse(await f.text()),`「${f.name}」`)}catch(err){msg('このファイルは読み込めませんでした')}};
+  $('cp').onclick=async()=>{try{await navigator.clipboard.writeText($('f-js').value);msg('データをコピーしました')}catch(e){$('f-js').select();msg('コピーできなかったので、文字を選択しました。長押しでコピーしてください')}};
+  $('ld').onclick=()=>{try{useData(JSON.parse($('f-js').value),'貼り付けたデータ')}catch(e){msg('読み込めませんでした。文字が欠けていないか確認してください')}};
+  if($('rs'))$('rs').onclick=()=>confirmBox('前のバージョンで作ったデータを読み込みますか？ 今の表は置き換わります（元に戻すで戻せます）。','読み込む',()=>{try{useData(JSON.parse(localStorage.getItem(OLDKEY)),'前のバージョンのデータ')}catch(e){msg('読み込めませんでした')}});
+};
+
+/* マスのコピー＆貼り付け */
+let clip=null;
+const cb=document.createElement('div');cb.className='clipbar';cb.hidden=true;document.body.append(cb);
+function startClip(kind,cell,label){
+  clip={kind,cell:clone(cell)};
+  cb.innerHTML=`<div><b>コピー中：${esc(label)}</b><span>貼り付けたいマスをタップ（何回でも貼れます）</span></div><label>開始時間をずらす <input type="text" id="cl-sh" value="" placeholder="例 +5:00" aria-label="貼るときに開始時間をずらす"></label><button type="button" id="cl-x">コピーをやめる</button>`;
+  cb.hidden=false;document.body.classList.add('pasting');
+  $('cl-x').onclick=endClip;msg('コピーしました。貼り付けたいマスをタップしてください');
+}
+function endClip(){clip=null;cb.hidden=true;document.body.classList.remove('pasting');msg('コピーをやめました')}
+function pasteTo(ix,kind,ln){
+  const it=state.items[ix];if(!it||it.type==='div')return;
+  const k=it.type==='pvp'?'p':(clip.kind==='p'?(kind==='c'||kind==='k'?kind:'c'):clip.kind);
+  const c=clone(clip.cell);c.st=shiftT(c.st,parseShift(($('cl-sh')||{}).value));
+  if(k==='p'){c.m=[]}else if(k==='c'){delete c.col}else if(k==='k'){c.m=c.m.map(x=>({...x,col:''}))}
+  commit(()=>{(k==='p'?it.cells:it[k])[ln]=c});
+  msg(`${it.type==='pvp'?'PVP':it.lv} ${kindName[k]}・${ln}班に貼り付けました（元に戻すで取り消せます）`);
+}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&clip&&!ov.classList.contains('on'))endClip()});
+
+/* 名前・番号で探す */
+function hlite(scope){
+  const q=($('q').value||'').trim().toLowerCase();
+  (scope||$('sheet')).querySelectorAll('.cd').forEach(w=>{const t=w.textContent.toLowerCase();w.classList.toggle('hit',!!q&&t.includes(q));w.classList.toggle('dim',!!q&&!t.includes(q))});
+}
+$('q').addEventListener('input',()=>{if(viewMode()&&vStyle==='list')draw();else hlite()});
+
+/* 人ごとの予定 */
+const ctSec=()=>{const t=sec(state.ct||'5:00');return t<1e9?t:300};
+function normName(v){let raw=String(v).trim();const pos=(raw.match(/（(左|中|右)）/)||[])[1]||'';raw=raw.replace(/（(左|中|右)）/g,'').trim();const bk=/^[（(].*[）)]$/.test(raw);raw=raw.replace(/[（）()]/g,'').trim();const num=(raw.match(/\d+/g)||[]).join('/');const name=raw.replace(/\d+/g,'').trim()||raw;return {name,num,bk,pos}}
+let CTW=new Set();
+function people(){
+  const P=new Map();
+  state.items.forEach(it=>{
+    if(it.type!=='lv')return;
+    ['c','k'].forEach(k=>Object.entries(it[k]).forEach(([ln,c])=>(c.m||[]).forEach(x=>{
+      const name=memName(x),key=memKey(x),bk=memBk(x),pos=x.p?(x.pos||''):normName(x.n||'').pos,num=x.p?String(x.p):normName(x.n||'').num;
+      if(!P.has(key))P.set(key,{name,nums:new Set(),list:[]});
+      const p=P.get(key);num&&p.nums.add(num);
+      const dm=String(c.t||'').match(/^(\d+):(\d{2})/);
+      p.list.push({ix:state.items.indexOf(it),name,key,lv:it.lv,k,ln:+ln,st:c.st,t:c.t,s:sec(c.st),d:dm?(+dm[1])*60+(+dm[2]):null,bk,pos,col:x.col||''});
+    })));
+  });
+  const arr=[...P.values()];
+  // クールタイム：入った瞬間から ct 秒は次に入れない（予備凸を数えるかは設定）
+  const ct=ctSec();CTW=new Set();
+  const cb=!!state.ctBackup;
+  arr.forEach(p=>{p.list.sort((a,b)=>a.s-b.s);let last=null;p.list.forEach(e=>{e.warn=false;e.ok=e.s<1e9&&(cb||!e.bk)?e.s+ct:null;if(e.s>=1e9||(!cb&&e.bk))return;
+    if(last&&e.s<last.s+ct){e.warn=true;e.why=`前に入った ${last.st} から${mmss(ct)}たっていません（CT明け ${mmss(last.s+ct)}）`;CTW.add(`${e.ix}|${e.k}|${e.ln}|${e.key}`)}
+    last=e})});
+  arr.sort((a,b)=>{const na=parseInt([...a.nums][0])||999,nb=parseInt([...b.nums][0])||999;return na-nb||a.name.localeCompare(b.name,'ja')});
+  return arr;
+}
+const colName={red:'赤',green:'緑',yellow:'黄',blue:'青'};
+const line=e=>`${e.s<1e9?e.st+'〜':'時間未定'} ${e.lv} ${kindName[e.k]} ${e.ln}班${e.t?`（${e.t}）`:''}${e.pos?` ${e.pos}`:''}${e.k==='c'&&e.col?` ${colName[e.col]}`:''}${e.bk?' ※予備凸':''}${e.ok!=null?` → CT明け ${mmss(e.ok)}`:''}`;
+function issues(){
+  const out=[];
+  state.items.forEach(it=>{if(it.type!=='lv')return;['c','k'].forEach(k=>Object.entries(it[k]).forEach(([ln,c])=>{
+    if(!c.st)out.push(`${it.lv} ${kindName[k]}・${ln}班：開始時間が空です`);
+    if(!(c.m||[]).length)out.push(`${it.lv} ${kindName[k]}・${ln}班：メンバーが空です`);
+  }))});
+  return out;
+}
+$('lvl').onclick=lvList;
+$('tpl').onclick=()=>{
+  const o={...TPL,teams:state.teams};
+  open(`<h3>テンプレ作成</h3><p class="hint">Lvごとにマルチボス1マス・階層1マスを作り、班を順番に使って並べます。今の表は置き換わります（元に戻すで戻せます）。名簿はそのまま使います。</p>
+  <div class="two"><div><label for="t-n">班の数</label><select id="t-n" class="sel">${Array.from({length:10},(_,i)=>`<option${i+1===o.teams?' selected':''}>${i+1}</option>`).join('')}</select></div>
+  <div><label for="t-lv">何Lvまで作る？</label><input type="text" id="t-lv" inputmode="numeric" value="${o.maxLv}"></div></div>
+  <p class="tw" id="t-w" hidden>⚠ Lv20以降はスコアが増えないのに、ボスは強くなります。Lv20を超えるテンプレは上げすぎに注意してください。</p>
+  <div class="two"><div><label for="t-nc">マルチボスの人数</label><input type="text" id="t-nc" inputmode="numeric" value="${o.nc}"></div><div><label for="t-nk">階層の人数</label><input type="text" id="t-nk" inputmode="numeric" value="${o.nk}"></div></div>
+  <div class="two"><div><label for="t-f">最初の開始</label><input type="text" id="t-f" value="${o.first}"></div><div><label for="t-g">Lvごとの間隔</label><input type="text" id="t-g" value="${o.gap}"></div></div>
+  <div class="two"><div><label for="t-d">マルチボスから階層まで</label><input type="text" id="t-d" value="${o.toK}"></div><div></div></div>
+  <div class="two"><div><label for="t-tc">マルチボスのタイマー</label><input type="text" id="t-tc" value="${o.tc}"></div><div><label for="t-tk">階層のタイマー</label><input type="text" id="t-tk" value="${o.tk}"></div></div>
+  <label class="ck" style="margin-top:12px!important"><input type="checkbox" id="t-a" checked> メンバーを自動で入れる（クールタイム${esc(mmss(ctSec()))}を守り、回数が少ない人から）</label>
+  <div class="row"><button type="button" id="cn">やめる</button><button type="button" class="ok" id="ok">作る</button></div>`,'#t-lv');
+  const chk=()=>{$('t-w').hidden=!(parseInt($('t-lv').value)>20)};$('t-lv').addEventListener('input',chk);chk();
+  $('cn').onclick=close;
+  $('ok').onclick=()=>{
+    const p={teams:+$('t-n').value,maxLv:Math.min(60,Math.max(1,parseInt($('t-lv').value)||20)),nc:Math.min(20,Math.max(0,parseInt($('t-nc').value)||0)),nk:Math.min(20,Math.max(0,parseInt($('t-nk').value)||0)),first:$('t-f').value.trim(),gap:$('t-g').value.trim(),toK:$('t-d').value.trim(),tc:$('t-tc').value.trim(),tk:$('t-tk').value.trim(),auto:$('t-a').checked};
+    const r=makeItems(p,state.roster,ctSec());
+    commit(()=>{state.items=r.items;state.teams=r.teams});close();
+    msg(`テンプレを作りました（Lv1〜Lv${p.maxLv}、${r.teams}班）。`+(r.short?`クールタイムのため、${r.short}マスで人数が足りません。`:'')+(p.maxLv>20?'Lv20を超えています。上げすぎに注意してください。':''));
+  };
+};
+$('wipe').onclick=()=>{
+  open(`<h3>全体クリア</h3><p class="hint">消したあとでも「元に戻す」で戻せます。</p>
+  <label class="ck" style="margin-top:8px!important"><input type="radio" name="cm" value="cells" checked> マスの中身だけ消す（Lvの行は残す）</label><br>
+  <label class="ck" style="margin-top:8px!important"><input type="radio" name="cm" value="all"> Lvの行もすべて消す</label><br>
+  <label class="ck" style="margin-top:8px!important"><input type="checkbox" id="c-r"> 名簿の名前もメンバー1〜20に戻す</label><br>
+  <label class="ck" style="margin-top:8px!important"><input type="checkbox" id="c-t"> タイトル・注意書きも最初に戻す</label>
+  <div class="row"><button type="button" id="cn">やめる</button><button type="button" class="ok del2" id="ok">消す</button></div>`,'#cn');
+  $('cn').onclick=close;
+  $('ok').onclick=()=>{const all=dlg.querySelector('[name=cm]:checked').value==='all',rr=$('c-r').checked,tt=$('c-t').checked;
+    commit(()=>{if(all)state.items=[];else state.items.forEach(it=>{if(it.type==='lv'){it.c={};it.k={}}else if(it.type==='pvp')it.cells={}});
+      if(rr)state.roster=defRoster();if(tt){state.title='作戦表';state.sub='';state.notes=defNotes()}});
+    close();msg('全体クリアしました（元に戻すで戻せます）')};
+};
+$('ros').onclick=()=>{
+  const cnt=new Map();cards().forEach(x=>(x.cell.m||[]).forEach(v=>v.p&&cnt.set(v.p,(cnt.get(v.p)||0)+1)));
+  open(`<h3>メンバー（20人）</h3><p class="hint">ここで名前を直すと、表のすべてのマスの名前が変わります。番号は1〜20で固定です。人を入れ替えるときは名前を書き換えてください。</p>
+  <div class="ros">${state.roster.map(r=>`<label class="rr"><b>${r.no}</b><input type="text" data-no="${r.no}" value="${esc(r.name)}" aria-label="${r.no}番の名前"><small>${cnt.get(r.no)||0}マス</small></label>`).join('')}</div>
+  <div class="row"><button type="button" id="cn">やめる</button><button type="button" class="ok" id="ok">保存</button></div>`,'#ok');
+  $('cn').onclick=close;
+  $('ok').onclick=()=>{const v=[...dlg.querySelectorAll('.ros input')].map(i=>({no:+i.dataset.no,name:i.value.trim()}));
+    const names=v.map(r=>r.name).filter(Boolean);const dup=names.find((n,i)=>names.indexOf(n)!==i);
+    if(dup){msg(`「${dup}」が2回入っています。1人1回にしてください`);return}
+    commit(()=>{state.roster=v});close();msg('名簿を保存しました。表の名前も変わりました')};
+};
+$('tms').onchange=e=>{const n=+e.target.value;commit(()=>{state.teams=n});const hc=hiddenCount();msg(hc?`班を${n}つにしました。${n+1}班以降の${hc}マスは隠れています（消えてはいません）`:`班を${n}つにしました`)};
+$('ppl').onclick=()=>{
+  const ps=people(),is=issues(),wn=ps.reduce((n,p)=>n+p.list.filter(e=>e.warn).length,0);
+  open(`<h3>人ごとの予定</h3>
+  <p class="hint">表に入っている名前ごとに、担当を時間順に並べています。「⚠」は、前に入ってからクールタイム（${esc(mmss(ctSec()))}）が明ける前に、次に入る配置です。クールタイムは入った瞬間から数えています。</p><label class="ck" style="margin-top:6px!important"><input type="checkbox" id="f-cb" ${state.ctBackup?'checked':''}> 予備凸で入った分もクールタイムに数える</label><p class="hint" style="display:none"></p>
+  <div class="chk">${wn?`<p class="w">⚠ クールタイムが明けないうちに入る配置：${wn}件</p>`:'<p>クールタイムが明けないうちに入る配置はありません。</p>'}${is.length?`<details><summary>入力もれ ${is.length}件</summary><ul>${is.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`:''}</div>
+  <div class="ppl">${ps.map(p=>`<section><h4>${esc(p.name)} <small>${/\d+$/.test(p.name)?'':esc([...p.nums].join('・'))}</small><span>${p.list.length}回</span></h4><ol>${p.list.map(e=>`<li class="${e.warn?'w':''}${e.bk?' bk':''}">${e.warn?'⚠ ':''}${esc(line(e))}${e.warn?`<br><small>${esc(e.why)}</small>`:''}</li>`).join('')}</ol></section>`).join('')}</div>
+  <label for="f-tx">文章でコピー（Discord などに貼れます）</label>
+  <textarea id="f-tx" style="min-height:120px;font-size:13px">${esc(ps.map(p=>`【${p.name}${p.nums.size&&!/\d+$/.test(p.name)?' '+[...p.nums].join('・'):''}】\n`+p.list.map(line).join('\n')).join('\n\n'))}</textarea>
+  <div class="row"><button type="button" id="tx-cp">文章をコピー</button><button type="button" class="ok" id="cn">閉じる</button></div>`,'#cn');
+  $('cn').onclick=close;
+  $('f-cb').onchange=e=>{commit(()=>{state.ctBackup=e.target.checked});$('ppl').click()};
+  $('tx-cp').onclick=async()=>{try{await navigator.clipboard.writeText($('f-tx').value);msg('文章をコピーしました')}catch(e){$('f-tx').select();msg('コピーできなかったので、文字を選択しました。長押しでコピーしてください')}};
+};
+
+/* ドラッグ＆ドロップ：そのまま＝移動（相手がいれば入れ替え）、Ctrl（⌘/option）を押しながら＝コピー */
+let drag=null;
+const isCopy=e=>e.ctrlKey||e.metaKey||e.altKey;
+const sh=$('sheet');
+sh.addEventListener('dragstart',e=>{if(viewMode()){e.preventDefault();return}const cd=e.target.closest&&e.target.closest('.cd');if(!cd)return;
+  drag={i:+cd.dataset.i,k:cd.dataset.k,l:+cd.dataset.l};e.dataTransfer.effectAllowed='copyMove';try{e.dataTransfer.setData('text/plain','card')}catch(_){}
+  cd.classList.add('dragging');document.body.classList.add('dnd')});
+sh.addEventListener('dragend',e=>{drag=null;document.body.classList.remove('dnd');sh.querySelectorAll('.dragging,.dropok,.dropng').forEach(x=>x.classList.remove('dragging','dropok','dropng'))});
+const dropTarget=e=>{const td=e.target.closest&&e.target.closest('td.e');if(!td||!drag)return null;const it=state.items[+td.dataset.i];if(!it)return null;
+  const ok=it.type==='pvp'?drag.k==='p':drag.k!=='p';return {td,it,i:+td.dataset.i,l:+td.dataset.l,ok}};
+sh.addEventListener('dragover',e=>{const t=dropTarget(e);if(!t)return;e.preventDefault();
+  sh.querySelectorAll('.dropok,.dropng').forEach(x=>x!==t.td&&x.classList.remove('dropok','dropng'));
+  t.td.classList.toggle('dropok',t.ok);t.td.classList.toggle('dropng',!t.ok);e.dataTransfer.dropEffect=t.ok?(isCopy(e)?'copy':'move'):'none'});
+sh.addEventListener('drop',e=>{const t=dropTarget(e);if(!t)return;e.preventDefault();const d=drag;
+  if(!t.ok){msg(d.k==='p'?'PVPのマスはPVPの行にだけ置けます':'マルチボス・階層のマスはPVPの行には置けません');return}
+  const si=state.items[d.i],sb=d.k==='p'?si.cells:si[d.k],db=t.it.type==='pvp'?t.it.cells:t.it[d.k];
+  if(sb===db&&d.l===t.l)return;
+  const nm=x=>x.type==='pvp'?'PVP':x.lv;
+  if(isCopy(e)){commit(()=>{db[t.l]=clone(sb[d.l])});msg(`${nm(t.it)} ${t.l}班にコピーしました（開始時間はそのままです）`)}
+  else{commit(()=>{const tmp=db[t.l];db[t.l]=sb[d.l];if(tmp)sb[d.l]=tmp;else delete sb[d.l]});msg(`${nm(t.it)} ${t.l}班に移動しました${''}（元に戻すで取り消せます）`)}
+});
+/* キーボード：Ctrl+Z 元に戻す／Ctrl+Y・Ctrl+Shift+Z やり直す／Ctrl+F 名前で探す */
+addEventListener('keydown',e=>{
+  if(ov.classList.contains('on'))return;const tg=e.target.tagName;if(/INPUT|TEXTAREA|SELECT/.test(tg)&&e.target.id!=='q')return;
+  const c=e.ctrlKey||e.metaKey,k=e.key.toLowerCase();
+  if(c&&k==='z'&&!e.shiftKey&&e.target.id!=='q'){e.preventDefault();$('undo').click()}
+  else if(c&&(k==='y'||(k==='z'&&e.shiftKey))&&e.target.id!=='q'){e.preventDefault();$('redo').click()}
+  else if(c&&k==='f'){e.preventDefault();$('q').focus();$('q').select()}
+});
+
+async function saveFile(filename,data){
+  if(dl){await dl.save({filename,data});return}
+  const blob=data instanceof Blob?data:new Blob([data],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;document.body.append(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+}
+/* PDF */
+let dl=null;
+(async()=>{try{dl=await window.claude?.use?.('downloads')}catch(e){dl=null}})();
+const loadJS=src=>new Promise((ok,ng)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ng;document.head.append(s)});
+async function libs(){
+  if(!window.html2canvas)await loadJS('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+  if(!window.jspdf)await loadJS('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+}
+async function buildPDF(){
+  await libs();
+  const W=+$('zoom').value||1800,fmt=$('paper').value,pw=fmt==='a3'?420:297,ph=fmt==='a3'?297:210,mg=8;
+  const iw=pw-mg*2,ihMax=ph-mg*2,pageH=Math.floor(ihMax/iw*W);
+  const root=document.createElement('div');root.className='pr';root.style.width=W+'px';document.body.append(root);
+  try{
+    const all=state.items.map((_,i)=>i).filter(i=>state.items[i].type!=='div');
+    root.innerHTML=`<div class="hdw">${headHTML()}</div>`+tableHTML(all);
+    if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+    const hh=root.querySelector('.hdw').offsetHeight;
+    const th=root.querySelector('thead').offsetHeight;
+    const bh=[...root.querySelectorAll('tbody')].map(b=>b.offsetHeight);
+    const pages=[];let cur=[],h=hh+th;
+    bh.forEach((x,i)=>{if(cur.length&&h+x>pageH){pages.push(cur);cur=[];h=th}cur.push(all[i]);h+=x});
+    if(cur.length)pages.push(cur);
+    const pdf=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:fmt});
+    for(let p=0;p<pages.length;p++){
+      msg(`PDFを作成中… ${p+1} / ${pages.length} ページ`);
+      root.innerHTML=(p===0?`<div class="hdw">${headHTML()}</div>`:'')+tableHTML(pages[p]);hlite(root);
+      const cv=await window.html2canvas(root,{scale:2,backgroundColor:'#ffffff',windowWidth:W,width:W,scrollX:0,scrollY:0,logging:false});
+      if(p)pdf.addPage(fmt,'landscape');
+      pdf.addImage(cv.toDataURL('image/jpeg',0.9),'JPEG',mg,mg,iw,Math.min(cv.height/cv.width*iw,ihMax));
+    }
+    return pdf.output('blob');
+  }finally{root.remove()}
+}
+$('pdf').onclick=async()=>{
+  const b=$('pdf');b.disabled=true;
+  try{
+    const blob=await buildPDF();
+    msg(($('q').value.trim()?`「${$('q').value.trim()}」を目立たせたPDFです。`:'')+'保存の確認を待っています…');
+    const name=(state.title||'作戦表').replace(/[\\/:*?"<>|]/g,'')+'.pdf';
+    await saveFile(name,blob);
+    msg('PDFを保存しました');
+  }catch(e){
+    const c=e&&e.code;
+    msg(c==='declined'?'保存をやめました':c==='host_unavailable'?'このアプリでは保存できません。ブラウザかパソコンで開いてください':c==='rate_limited'?'少し待ってからもう一度押してください':'PDFを作れませんでした。通信状態を確認して、もう一度押してください');
+  }finally{b.disabled=false}
+};
+
+PHONE.addEventListener&&PHONE.addEventListener('change',()=>state&&draw());
+/* boot */
+const h=window.claude?.hot;
+const start=d=>{state=load(d);draw()};
+h?.snapshot?.(()=>state);
+h?.ready?h.ready(start):start(h?.data);
+}
+</script>
+</body>
+</html>
