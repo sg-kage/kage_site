@@ -184,11 +184,15 @@ th.lv.e{cursor:pointer}
 .row button.ok{background:var(--band);color:#fff;border-color:var(--band);margin-left:auto}
 .row button.del{color:#c62828}
 .hint{font-size:12px;color:var(--mute);margin:4px 0 0}
+.warnline .fixct{margin-left:8px;padding:6px 12px;border-radius:8px;border:0;background:#ffd84d;color:#222;font-weight:700;cursor:pointer}
 .tsec{margin:8px 0 0;padding:6px 10px 8px;border:1px solid var(--line);border-radius:8px}.tsec h4,.tprev h4{margin:0 0 2px!important;padding:0!important;border:0!important;font-size:13px}.tsec label{margin-top:4px!important}.tsec input,.tsec select{padding-top:6px;padding-bottom:6px}
 .tsec small.ex{display:block;font-size:11px;color:var(--mute);margin-top:2px;line-height:1.35}
 .tl-fig{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:12px;margin:2px 0 6px}.tl-fig span{padding:2px 6px;border-radius:4px}
 .tl-fig .c{border:1px solid var(--mute)}.tl-fig .k{background:#3fb6c3;color:#06363c;font-weight:700}.tl-fig .a{color:var(--mute)}
 .tprev{margin:10px 0 0;padding:8px 12px;border-radius:8px;background:var(--soft);border-left:4px solid #ffb300;font-size:13px}.tprev h4{margin:0 0 2px;font-size:13px}
+.tcmp{width:100%;border-collapse:collapse;font-size:12px;margin-top:2px}.tcmp th,.tcmp td{padding:3px 6px;border-bottom:1px solid var(--line);text-align:right}.tcmp th:first-child{text-align:left}.tcmp tr.on td,.tcmp tr.on th{font-weight:800;color:var(--ink)}
+.dlg.t-ai .m-simple,.dlg:not(.t-ai) .m-ai{display:none}.dlg.t-ai div:has(> #t-lv){display:none}
+.ros select.rc{margin-left:6px;padding:4px 6px;border-radius:6px;border:1px solid var(--line);background:var(--col);color:var(--ink);font-size:13px}
 .tprev ul{margin:0;padding-left:18px}.tprev li{margin:2px 0}.tprev .w{color:#c62828;font-weight:700}
 
 .sfloat{position:fixed;right:14px;bottom:14px;z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:1px;padding:8px 14px;border-radius:10px;background:#000;color:#fff;border:1px solid #33383d;border-left:4px solid #ffb300;box-shadow:0 4px 14px rgba(0,0,0,.3);pointer-events:none}
@@ -296,6 +300,9 @@ body.pasting td.e:hover{background:#fff4c2}
 {
 // 色：赤緑黄青はマルチボス・階層どちらも、白は階層だけ。「なし」は色を付けない
 const COL=[['red','赤'],['green','緑'],['yellow','黄'],['blue','青'],['','なし']];
+// 階層の色は 赤・緑・黄・青・白 のどれか（はじめは白）
+const kcolOf=()=>['red','green','yellow','blue','white'].includes(state.kcol)?state.kcol:'white';
+const kcCls=kind=>kind==='k'?' kc-'+kcolOf():'';
 const KCOL=[['red','赤'],['green','緑'],['yellow','黄'],['blue','青'],['white','白'],['','なし']];
 const ORD={red:0,green:1,yellow:2,blue:3,white:4,'':5};
 const KEY='sakusen-maker-v2',OLDKEY='sakusen-maker-v1';
@@ -325,10 +332,93 @@ function migrate(st){
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=i=>document.getElementById(i);
 // テンプレ：Lvごとにマルチボス（3人）と階層（2人）。班は階段のように順番に使う
-const TPL={teams:9,maxLv:20,first:'0:05',ef:'0:05',tc:'0:30',tk:'1:00',nc:3,nk:2,auto:true};
+const TPL={teams:7,maxLv:20,first:'0:05',ef:'0:05',tc:'0:30',tk:'1:00',nc:3,nk:2,auto:true,mode:'rec',kt:3};
 const defRoster=()=>Array.from({length:ROSTER_N},(_,i)=>({no:i+1,name:'メンバー'+(i+1)}));
 // 「5」だけなら5秒、「0:05」も5秒
 const tsec=v=>/^\s*\d+\s*$/.test(String(v||''))?+v:sec(v);
+/* AIのテンプレ
+   rec ：Lv21（スコアが上がりきるLv）まで休まず上げる。階層には、次のLvのマルチボスに要る人を残して、空いている人を全員入れる。
+         Lv21からは、階層に空いている人を全員入れる（マルチボスはクールタイム明けを待つ）。
+   pace：最後まで休まず上げ続ける（階層は、次のLvのマルチボスに要る人を残した全員）。 */
+const TPL_MODES=[['rec','おすすめ：Lv21まで休まず上げて、Lv21からは階層に全員'],['pace','休まずLvを上げ続ける（Lv21以降も同じペース）'],['simple','シンプル：毎Lv マルチボス1班・階層1班を順番に']];
+const makeTpl=(o,roster,ct)=>makeTeam(o,roster,ct);
+/* 班でメンバー固定：メンバーを「1班の人数」ずつ順に班に分け、1班＝1列。マスにはその班の人がそのまま入る */
+function makeTeam(o,roster,ct){
+  const kt=Math.min(5,Math.max(1,+o.kt||3)),nos=roster.map(r=>r.no),teams=[];
+  for(let i=0;i<nos.length&&teams.length<10;i+=kt)teams.push(nos.slice(i,i+kt));
+  const T=teams.length,items=[];
+  const f=tsec(o.first)<1e9?tsec(o.first):5,tc=tsec(o.tc)<1e9?tsec(o.tc):30,tk=tsec(o.tk)<1e9?tsec(o.tk):60,ef=tsec(o.ef)<1e9?tsec(o.ef):0;
+  const capLv=Math.max(...scoreTable().map(r=>r[0])),mode=o.mode||'rec',maxLv=mode==='simple'?Math.min(60,+o.maxLv||20):60;
+  const last=new Array(T).fill(null),cnt=new Array(T).fill(0),freeAt=i=>last[i]==null?-1e9:last[i]+ct;
+  const use=(i,t)=>{last[i]=t;cnt[i]++};
+  const mem=i=>o.auto===false?[]:teams[i].map(no=>({p:no,bk:false,pos:'',col:''}));
+  // マルチボスは3人以上の班から
+  const okC=i=>teams[i].length>=Math.min(3,kt);
+  const order=(arr)=>arr.sort((a,b)=>freeAt(a)-freeAt(b)||cnt[a]-cnt[b]||a-b);
+  const L=Math.max(1,Math.ceil(ct/(tc+tk+2*ef)));
+  let t=f,late=0,rot=0;
+  for(let n=1;n<=maxLv;n++){
+    // マルチボスの班：いちばん早く空く班（シンプルは順番）
+    let c;if(mode==='simple'){c=rot%T;while(!okC(c))c=(c+1)%T;rot=c+1}else c=order([...Array(T).keys()].filter(okC))[0];
+    let tC=Math.max(t,freeAt(c));if(tC>t)late++;
+    let tK=tC+tc+ef;if(tC+tc>3600||tK+tk>3600)break;
+    use(c,tC);
+    const others=[...Array(T).keys()].filter(i=>i!==c);let ks;
+    if(mode==='simple'){let k=rot%T;if(k===c)k=(k+1)%T;rot=k+1;const w=Math.max(tK,freeAt(k));if(w>tK){tK=w;late++}ks=[k]}
+    else{
+      const all=mode==='rec'&&n>=capLv;
+      if(all){const w=Math.min(Math.max(tK,...others.map(freeAt)),3600-tk);if(w>tK){tK=w;late++}ks=others.filter(i=>freeAt(i)<=tK)}
+      else{// 休まず上げる：クールタイムの間に進むLvの数で班を分ける
+        const q=Math.floor(T*n/L)-Math.floor(T*(n-1)/L);let F=order(others.filter(i=>freeAt(i)<=tK));
+        if(!F.length){tK=Math.min(...others.map(freeAt));late++;F=order(others.filter(i=>freeAt(i)<=tK))}
+        const tN=tK+tk+ef,nextC=others.filter(i=>okC(i)&&!F.includes(i)&&freeAt(i)<=tN).length;
+        let h=Math.max(1,q-1);if(!nextC&&F.filter(okC).length>=1)h=Math.min(h,F.length-1)||1;
+        ks=F.slice(0,Math.max(1,h))}
+    }
+    if(tK+tk>3600)break;
+    ks.forEach(i=>use(i,tK));
+    const it={type:'lv',lv:'Lv'+n,c:{[c+1]:{st:mmss(tC),t:o.tc,m:mem(c),notes:[]}},k:{}};
+    ks.forEach(i=>it.k[i+1]={st:mmss(tK),t:o.tk,m:mem(i),notes:[]});
+    items.push(it);t=tK+tk+ef;
+  }
+  return {items,short:0,late,teams:T,cut:0,ai:mode!=='simple',teamList:teams};
+}
+function makeAI(o,roster,ct){
+  const N=Math.min(10,Math.max(2,+o.teams||10)),items=[];
+  const f=tsec(o.first)<1e9?tsec(o.first):5,tc=tsec(o.tc)<1e9?tsec(o.tc):30,tk=tsec(o.tk)<1e9?tsec(o.tk):60,ef=tsec(o.ef)<1e9?tsec(o.ef):0;
+  const nc=Math.max(1,+o.nc||3),kt=Math.max(1,+o.kt||3),capLv=Math.max(...scoreTable().map(r=>r[0])),nos=roster.map(r=>r.no);
+  const last=new Map(),cnt=new Map(),freeAt=no=>last.has(no)?last.get(no)+ct:-1e9;
+  const pick=(cands,n)=>cands.sort((a,b)=>(cnt.get(a)||0)-(cnt.get(b)||0)||freeAt(a)-freeAt(b)||a-b).slice(0,n);
+  const use=(arr,t)=>arr.forEach(no=>{last.set(no,t);cnt.set(no,(cnt.get(no)||0)+1)});
+  const mem=arr=>arr.map(no=>({p:no,bk:false,pos:'',col:''}));
+  let t=f,late=0,maxK=(N-1)*kt;
+  for(let n=1;n<=60;n++){
+    // マルチボス：nc人そろう時間まで待つ
+    const need=nos.map(freeAt).sort((a,b)=>a-b)[nc-1];
+    let tC=t;if(need>tC){tC=need;late++}
+    const mc=pick(nos.filter(no=>freeAt(no)<=tC),nc);
+    let tK=tC+tc+ef;
+    if(tC+tc>3600||tK+tk>3600)break;
+    use(mc,tC);
+    const all=n>=capLv&&o.mode==='rec';
+    // Lv21からは、マルチボス以外の全員がそろうまで階層を待つ（60分に間に合う範囲で）
+    if(all){const others=nos.filter(no=>!mc.includes(no)),w=Math.max(tK,...others.map(freeAt));const tw=Math.min(w,3600-tk);if(tw>tK){tK=tw;late++}}
+    let F=nos.filter(no=>freeAt(no)<=tK);
+    if(!F.length){tK=Math.min(...nos.map(freeAt));late++;F=nos.filter(no=>freeAt(no)<=tK);if(tK+tk>3600)break}
+    const tN=tK+tk+ef;
+    let h=F.length;
+    if(!all){// 休まず上げる：クールタイムの間に進むLvの数で人数を割り、1Lvの人数（マルチボス＋階層）を決める
+      const L=Math.max(1,Math.ceil(ct/(tc+tk+2*ef))),P=nos.length,q=Math.floor(P*n/L)-Math.floor(P*(n-1)/L);
+      const G=nos.filter(no=>!F.includes(no)&&freeAt(no)<=tN).length,reserve=Math.max(0,nc-G);
+      h=Math.max(1,Math.min(q-nc,F.length-reserve))}
+    h=Math.min(h,maxK);
+    const kp=pick(F,h);use(kp,tK);
+    const it={type:'lv',lv:'Lv'+n,c:{1:{st:mmss(tC),t:o.tc,m:mem(mc),notes:[]}},k:{}};
+    for(let i=0;i*kt<kp.length;i++)it.k[i+2]={st:mmss(tK),t:o.tk,m:mem(kp.slice(i*kt,i*kt+kt)),notes:[]};
+    items.push(it);t=tN;
+  }
+  return {items,short:0,late,teams:N,cut:0,ai:true};
+}
 function makeItems(o,roster,ct){
   const N=Math.min(10,Math.max(1,+o.teams||9)),items=[],stages=[];
   // マルチボスが終わったら階層、階層が終わったら次のLvのマルチボス
@@ -366,8 +456,11 @@ function makeItems(o,roster,ct){
   const want=items.length;if(cut>=0)items.splice(cut);
   return {items,short,late,teams:N,cut:cut>=0?want-items.length:0};
 }
-const DEF_SCORES=[[1,50000,60000],[2,50000,60000],[3,50000,60000],[4,50000,60000],[5,50000,60000],[6,100000,120000],[7,100000,120000],[8,100000,120000],[9,100000,120000],[10,100000,120000],[11,150000,180000],[12,150000,180000],[13,150000,180000],[14,150000,180000],[15,150000,180000],[16,200000,240000],[17,200000,240000],[18,200000,240000],[19,200000,240000],[20,200000,240000],[21,250000,300000],[22,250000,300000],[23,250000,300000],[24,250000,300000],[25,250000,300000],[26,300000,360000],[27,300000,360000],[28,300000,360000],[29,300000,360000],[30,300000,360000],[31,350000,420000],[32,350000,420000],[33,350000,420000],[34,350000,420000],[35,350000,420000]];
-const scoreTable=()=>Array.isArray(state.scores)&&state.scores.length?state.scores:DEF_SCORES;
+// Lv22以降はスコアが変わらない（Lv22以上はLv21と同じ）
+const DEF_SCORES=[[1,50000,60000],[2,50000,60000],[3,50000,60000],[4,50000,60000],[5,50000,60000],[6,100000,120000],[7,100000,120000],[8,100000,120000],[9,100000,120000],[10,100000,120000],[11,150000,180000],[12,150000,180000],[13,150000,180000],[14,150000,180000],[15,150000,180000],[16,200000,240000],[17,200000,240000],[18,200000,240000],[19,200000,240000],[20,200000,240000],[21,250000,300000]];
+const PREV_SCORES='[[1,50000,60000],[2,50000,60000],[3,50000,60000],[4,50000,60000],[5,50000,60000],[6,100000,120000],[7,100000,120000],[8,100000,120000],[9,100000,120000],[10,100000,120000],[11,150000,180000],[12,150000,180000],[13,150000,180000],[14,150000,180000],[15,150000,180000],[16,200000,240000],[17,200000,240000],[18,200000,240000],[19,200000,240000],[20,200000,240000]]';
+const OLD_SCORES='[[1,50000,60000],[2,50000,60000],[3,50000,60000],[4,50000,60000],[5,50000,60000],[6,100000,120000],[7,100000,120000],[8,100000,120000],[9,100000,120000],[10,100000,120000],[11,150000,180000],[12,150000,180000],[13,150000,180000],[14,150000,180000],[15,150000,180000],[16,200000,240000],[17,200000,240000],[18,200000,240000],[19,200000,240000],[20,200000,240000],[21,250000,300000],[22,250000,300000],[23,250000,300000],[24,250000,300000],[25,250000,300000],[26,300000,360000],[27,300000,360000],[28,300000,360000],[29,300000,360000],[30,300000,360000],[31,350000,420000],[32,350000,420000],[33,350000,420000],[34,350000,420000],[35,350000,420000]]';
+const scoreTable=()=>state&&Array.isArray(state.scores)&&state.scores.length&&![OLD_SCORES,PREV_SCORES].includes(JSON.stringify(state.scores))?state.scores:DEF_SCORES;
 const lvNum=nm=>{const m=String(nm||'').match(/\d+/);return m?+m[0]:0};
 // 1人あたりのスコア（表にないLvは、それより下でいちばん近いLvの値）
 function perHead(lv,kind){const t=scoreTable().filter(r=>r[0]<=lv).sort((a,b)=>b[0]-a[0])[0];if(!t)return 0;return kind==='c'?+t[1]||0:kind==='k'?+t[2]||0:0}
@@ -387,10 +480,10 @@ function scores(){const per={};let c=0,k=0;state.items.forEach((it,ix)=>{if(it.t
 const yen=n=>Number(n||0).toLocaleString('ja-JP');
 const man=n=>n>=10000?(Math.round(n/1000)/10).toLocaleString('ja-JP')+'万':yen(n);
 const scoreBar=()=>{const S=scores();const maxLv=Math.max(0,...state.items.filter(i=>i.type==='lv').map(i=>lvNum(i.lv)));const last=Math.max(...scoreTable().map(r=>r[0]));
-  return `<div class="sbar"><div><span>理論値スコア</span><b>${yen(S.t)}</b></div><div><span>マルチボス</span><em>${yen(S.c)}</em></div><div><span>階層</span><em>${yen(S.k)}</em></div>${(()=>{const u=hitUsed(),mx=hitMax(),r=mx-u;return `<div class="${r<0?'hw':''}"><span>殴り回数</span><em>${u}／${mx}</em><small>${r<0?`⚠ ${-r}回 多すぎます`:`残り ${r}回`}</small></div>`})()}<p>マスごとに「Lvの1回のスコア×殴る人数」を足した合計です（予備凸は数えません。人が入っていないマスは マルチボス${mult('c')}人・階層${mult('k')}人 で見込みます）。殴れる回数は 参加${partN()}人×${Math.floor(3600/Math.max(60,ctSec()))}回。${maxLv>last?`Lv${last+1}以上はLv${last}と同じスコアで計算しています。`:''}Lvが上がるとワンパンできず、理論値を下回ることがあります。</p></div>`};
-const defNotes=()=>['色ボス担当：上⇒1stボス／中⇒2ndボス／下⇒3rdボス','（ ）の人は予備凸。問題なく開いたのを確認できたらリタイアして戻ってきてください。','!Lvが上がるとワンパンできず、スコアが理論値を下回ることがあります。Lvの上げすぎに注意。'];
+  return `<div class="sbar"><div><span>理論値スコア</span><b>${yen(S.t)}</b></div><div><span>マルチボス</span><em>${yen(S.c)}</em></div><div><span>階層</span><em>${yen(S.k)}</em></div>${(()=>{const u=hitUsed(),mx=hitMax(),r=mx-u;return `<div class="${r<0?'hw':''}"><span>殴り回数</span><em>${u}／${mx}</em><small>${r<0?`⚠ ${-r}回 多すぎます`:`残り ${r}回`}</small></div>`})()}<p>マスごとに「Lvの1回のスコア×殴る人数」を足した合計です（予備凸は数えません。人が入っていないマスは マルチボス${mult('c')}人・階層${mult('k')}人 で見込みます）。殴れる回数は 参加${partN()}人×${Math.floor(3600/Math.max(60,ctSec()))}回。${maxLv>last?`Lv${last+1}以上はLv${last}と同じスコアです（Lv22以降はスコアが増えません）。`:''}</p></div>`};
+const defNotes=()=>['色ボス担当：上⇒1stボス／中⇒2ndボス／下⇒3rdボス','（ ）の人は予備凸。問題なく開いたのを確認できたらリタイアして戻ってきてください。','!Lv22以降はスコアが増えないのに、ボスは強くなります。Lvの上げすぎに注意。'];
 function seed(){
-  const roster=defRoster();const r=makeItems(TPL,roster,300);
+  const roster=defRoster();const r=makeTpl(TPL,roster,300);
   return {v:2,title:'作戦表',sub:'',teams:r.teams,ct:'5:00',roster,notes:defNotes(),items:r.items};
 }
 let state,hist=[];
@@ -428,18 +521,25 @@ function cards(){
 function cardHTML(x,mt){
   const c=x.cell;let m=c.m||[];
   if(x.kind==='c')m=m.map((v,i)=>[v,i]).sort((a,b)=>(ORD[a[0].col||'']-ORD[b[0].col||''])||a[1]-b[1]).map(a=>a[0]);
-  return `<div class="cd ${x.kind}${x.kind==='k'&&c.col?' kc-'+esc(c.col):''}" draggable="true" style="margin-top:${mt||0}px" data-a="cell" data-i="${x.ix}" data-k="${x.kind}" data-l="${x.l}" data-t="${sec(c.st)}"><div class="hd"><span class="st">${c.st?esc(c.st):'--:--'}</span><span class="tm">${esc(c.t)}</span></div>${x.kind==='p'?'':`<div class="lb">${kindName[x.kind]}</div>`}${m.length?`<div class="m">${m.map(v=>{const w=CTW.has(`${x.ix}|${x.kind}|${x.l}|${memKey(v)}`);return `<span class="${x.kind==='c'?esc(v.col||''):''}${memBk(v)?' bk':''}${w?' ctw':''}"${w?' title="クールタイムが明けていません"':''}>${w?'⚠':''}${esc(memText(v))}</span>`}).join('')}</div>`:''}${c.notes&&c.notes.length?`<ul class="n">${c.notes.map(t=>`<li${t[0]==='★'?' class="r"':''}>${esc(t)}</li>`).join('')}</ul>`:''}</div>`;
+  return `<div class="cd ${x.kind}${kcCls(x.kind)}" draggable="true" style="margin-top:${mt||0}px" data-a="cell" data-i="${x.ix}" data-k="${x.kind}" data-l="${x.l}" data-t="${sec(c.st)}"><div class="hd"><span class="st">${c.st?esc(c.st):'--:--'}</span><span class="tm">${esc(c.t)}</span></div>${x.kind==='p'?'':`<div class="lb">${kindName[x.kind]}</div>`}${m.length?`<div class="m">${m.map(v=>{const w=CTW.has(`${x.ix}|${x.kind}|${x.l}|${memKey(v)}`);return `<span class="${x.kind==='c'?esc(v.col||''):''}${memBk(v)?' bk':''}${w?' ctw':''}"${w?' title="クールタイムが明けていません"':''}>${w?'⚠':''}${esc(memText(v))}</span>`}).join('')}</div>`:''}${c.notes&&c.notes.length?`<ul class="n">${c.notes.map(t=>`<li${t[0]==='★'?' class="r"':''}>${esc(t)}</li>`).join('')}</ul>`:''}</div>`;
 }
 // 表全体を時間軸にする：一番左に0〜60分の目盛り。カードは開始時間の高さに置く
 const PX=0.75,TMAX=3600;
 let SC={per:{}},NEWST='';
 const estH=x=>{const c=x.cell;return 24+(x.kind==='p'?0:13)+((c.m||[]).length?(c.m.length)*19+2:0)+((c.notes||[]).length*15)+6};
 // Lvの開始＝そのLvのいちばん早いマス。マスがないLvは前のLv＋1:06
-function lvStarts(){const out=[];let prev=-66;
+// Lvの開始＝そのLvのいちばん早いマス。マスがないLvは、前のLvの最後のマスのすぐ後ろ
+function lvSpans(){const out=[];let prevEnd=-1;
   state.items.forEach((it,ix)=>{if(it.type!=='lv')return;const ts=['c','k'].flatMap(k=>Object.entries(it[k]).filter(([l])=>+l<=state.teams).map(([,c])=>sec(c.st))).filter(t=>t<1e9);
-    const t=ts.length?Math.min(...ts):prev+66;out.push({ix,t});prev=t});return out}
-// 時間tのところにあるLv（開始がt以下でいちばん遅いLv）
-function lvAt(t){const L=lvStarts();if(!L.length)return -1;let r=L[0];L.forEach(x=>{if(x.t<=t)r=x});return r.ix}
+    const empty=!ts.length,t=empty?prevEnd+1:Math.min(...ts),end=empty?t:Math.max(...ts);out.push({ix,t,end,empty});prevEnd=Math.max(prevEnd,end)});return out}
+function lvStarts(){return lvSpans().map(({ix,t})=>({ix,t}))}
+// 時間tに置くマスのLv。own（動かしているマスのLv）の範囲の中なら、そのまま
+function lvAt(t,own){const L=lvSpans();if(!L.length)return -1;
+  const k=L.findIndex(x=>x.ix===own);
+  if(k>=0){const nx=L.slice(k+1).find(x=>!x.empty),ne=L[k+1]&&L[k+1].empty;const lim=ne?L[k].end+60:(nx?nx.t:1e9);if(t>=L[k].t&&t<lim)return own}
+  // マスのあるLvの中から、始まりがt以下でいちばん遅いLv。その最後のマスより後ろなら、すぐ後ろの空いているLv
+  let r=null;L.forEach((x,i)=>{if(!x.empty&&x.t<=t)r=i});if(r==null){const e=L.find(x=>!x.empty);return (e||L[0]).ix}
+  if(t>L[r].end&&L[r+1]&&L[r+1].empty)return L[r+1].ix;return L[r].ix}
 // 分の幅は固定しない：マスやLvが重ならない分だけ間をあけ、目盛りは時間の比で間に入れる
 const PXS=0.2;let CROSS=new Set();let MAP=[[0,0],[TMAX,TMAX*PXS]];
 function buildMap(){
@@ -479,7 +579,7 @@ function crossSet(){const L=lvStarts(),st=new Set();L.forEach((x,i)=>{const nx=L
 const overCount=()=>cards().filter(x=>x.l<=state.teams&&sec(x.cell.st)<1e9&&sec(x.cell.st)+(sec(x.cell.t)<1e9?sec(x.cell.t):0)>TMAX).length;
 const hiddenCount=()=>cards().filter(x=>x.l>state.teams).length;
 const headHTML=()=>`<div class="ph"><h2>${esc(state.title)}</h2><p>${esc(state.sub)}</p></div>${scoreBar()}<div class="nt">${state.notes.filter(Boolean).map(s=>s[0]==='!'?`<p class="w">${esc(s.slice(1))}</p>`:`<p>${esc(s)}</p>`).join('')}</div>`;
-const legend=`<div class="legend"><span>マルチボス（人ごと）：</span>${COL.filter(c=>c[0]).map(([c,n])=>`<span><b style="background:${{red:'#e53935',green:'#2e7d32',yellow:'#fdd835',blue:'#1e88e5'}[c]}"></b>${n}</span>`).join('')}<span>（赤→緑→黄→青の順に並びます）</span><span>階層（マスごと）：赤・緑・黄・青・白</span><span>⚠＝クールタイムが明けていない人</span></div>`;
+const legendHTML=()=>`<div class="legend"><span>マルチボス（人ごと）：</span>${COL.filter(c=>c[0]).map(([c,n])=>`<span><b style="background:${{red:'#e53935',green:'#2e7d32',yellow:'#fdd835',blue:'#1e88e5'}[c]}"></b>${n}</span>`).join('')}<span>（赤→緑→黄→青の順に並びます）</span><span>階層：${esc(KCOL.find(c=>c[0]===kcolOf())[1])}（タイトル・注意書きで変えられます）</span><span>⚠＝クールタイムが明けていない人</span></div>`;
 /* スマホ＝見る専用 */
 // 指で操作する小さい画面（スマホ）だけを見る専用にする。パソコンの狭い画面は編集用のまま
 const PHONE=matchMedia('(max-width:760px) and (pointer:coarse)');
@@ -501,7 +601,7 @@ function listHTML(){
     if(q)cs=cs.filter(x=>[x.l+'班',...(x.cell.m||[]).map(memText),...(x.cell.notes||[])].join(' ').toLowerCase().includes(q));
     hit+=cs.length;if(!cs.length)return '';
     const lsp=it.type==='lv'?scores().per[ix]:null;
-    return `<section class="vl"><h3>${esc(it.type==='pvp'?'PVP':it.lv)}${lsp?`<small>+${man(lsp.t)}（計${man(lsp.cum)}）</small>`:''}</h3>${cs.map(x=>`<div class="vc ${x.kind}${x.kind==='k'&&x.cell.col?' kc-'+esc(x.cell.col):''}">${listCardInner(x,q)}</div>`).join('')}</section>`;
+    return `<section class="vl"><h3>${esc(it.type==='pvp'?'PVP':it.lv)}${lsp?`<small>+${man(lsp.t)}（計${man(lsp.cum)}）</small>`:''}</h3>${cs.map(x=>`<div class="vc ${x.kind}${kcCls(x.kind)}">${listCardInner(x,q)}</div>`).join('')}</section>`;
   }).join('');
   return (q?`<p class="vq">「${esc($('q').value.trim())}」が入っている担当：${hit}件</p>`:'')+(body||'<p class="vq">見つかりませんでした。</p>');
 }
@@ -509,21 +609,21 @@ function drawFloat(){const el=$('sfloat');if(!el)return;const S=scores();el.inne
   const bar=document.querySelector('#sheet .sbar');if(window.__sfo)window.__sfo.disconnect();if(!bar){el.hidden=true;return}
   if('IntersectionObserver' in window){window.__sfo=new IntersectionObserver(es=>{el.hidden=es[0].isIntersecting});window.__sfo.observe(bar)}else el.hidden=false}
 function draw(){try{draw0()}finally{drawFloat()}}
-function draw0(){
+function draw0(){if(Array.isArray(state.notes))state.notes=state.notes.map(n=>n==='!Lvが上がるとワンパンできず、スコアが理論値を下回ることがあります。Lvの上げすぎに注意。'?'!Lv22以降はスコアが増えないのに、ボスは強くなります。Lvの上げすぎに注意。':n).map(n=>n==='!Lv20以降はスコアが増えないのに、ボスは強くなります。Lvの上げすぎに注意。'?'!Lv22以降はスコアが増えないのに、ボスは強くなります。Lvの上げすぎに注意。':n);
   document.body.classList.toggle('view',viewMode());
   if(viewMode()){
     people();const ctn=CTW.size;
     const nts=state.notes.filter(Boolean);
     $('sheet').innerHTML=`<div class="ph sm"><h2>${esc(state.title)}</h2><p>${esc(state.sub)}</p></div>${scoreBar()}${nts.length?`<details class="vn"><summary>注意書き（${nts.length}件）</summary><div class="nt">${nts.map(t=>t[0]==='!'?`<p class="w">${esc(t.slice(1))}</p>`:`<p>${esc(t)}</p>`).join('')}</div></details>`:''}<div class="vs" role="group" aria-label="表示のしかた"><button type="button" data-a="vs" data-v="list" aria-pressed="${vStyle==='list'}">時間順リスト</button><button type="button" data-a="vs" data-v="table" aria-pressed="${vStyle==='table'}">表（横にスクロール）</button></div>`
       +(ctn?`<p class="warnline"><button type="button" class="lk" data-a="ppl">⚠ クールタイムが明けないうちに入る配置が ${ctn}件</button></p>`:'')
-      +(vStyle==='list'?listHTML():legend+tableHTML(state.items.map((_,i)=>i).filter(i=>state.items[i].type!=='div')))
+      +(vStyle==='list'?listHTML():legendHTML()+tableHTML(state.items.map((_,i)=>i).filter(i=>state.items[i].type!=='div')))
       +`<p class="foot2"><button type="button" class="lk" data-a="pedit">スマホで編集する（パソコン向けの画面）</button></p>`;
     if(vStyle!=='list')hlite();
     return;
   }
   people();const ctn=CTW.size;
   const hc=hiddenCount(),ids=state.items.map((_,i)=>i).filter(i=>state.items[i].type!=='div');
-  $('sheet').innerHTML=`<div class="hdw">${headHTML()}</div>`+legend+(ctn?`<p class="warnline"><button type="button" class="lk" data-a="ppl">⚠ クールタイム（入ってから${esc(mmss(ctSec()))}）が明けないうちに入る配置が ${ctn}件 あります。タップで確認</button></p>`:'')+(crossSet().size?`<p class="warnline">⚠ 次のLvが始まった後に始まるマスが ${crossSet().size}件 あります（赤い枠）。開始時間を直してください。</p>`:'')+(overCount()?`<p class="warnline">⚠ 60分を超えるマスが ${overCount()}件 あります（60分は固定です）。</p>`:'')+(hc?`<p class="warnline">班の数を減らしたため、${state.teams+1}班以降の${hc}マスは表示していません（班の数を戻すとまた出ます）。</p>`:'')+tableHTML(ids)+`<div class="add"><button type="button" data-a="addend" data-t="lv">＋ Lvを追加</button><button type="button" data-a="addend" data-t="pvp">＋ PVPを追加</button></div>`;
+  $('sheet').innerHTML=`<div class="hdw">${headHTML()}</div>`+legendHTML()+(ctn?`<p class="warnline"><button type="button" class="lk" data-a="ppl">⚠ クールタイム（入ってから${esc(mmss(ctSec()))}）が明けないうちに入る配置が ${ctn}件 あります。タップで確認</button> <button type="button" class="fixct" data-a="fixct">CT開けの時間にそろえる（前に入った時間＋${esc(mmss(ctSec()))}）</button></p>`:'')+(crossSet().size?`<p class="warnline">⚠ 次のLvが始まった後に始まるマスが ${crossSet().size}件 あります（赤い枠）。 <button type="button" class="fixct" data-a="fixcross">Lvの区切りを直す</button></p>`:'')+(overCount()?`<p class="warnline">⚠ 60分を超えるマスが ${overCount()}件 あります（60分は固定です）。</p>`:'')+(hc?`<p class="warnline">班の数を減らしたため、${state.teams+1}班以降の${hc}マスは表示していません（班の数を戻すとまた出ます）。</p>`:'')+tableHTML(ids)+`<div class="add"><button type="button" data-a="addend" data-t="lv">＋ Lvを追加</button><button type="button" data-a="addend" data-t="pvp">＋ PVPを追加</button></div>`;
   $('tms').value=String(state.teams);
   if(PHONE.matches)$('sheet').insertAdjacentHTML('beforeend',`<p class="foot2"><button type="button" class="lk" data-a="pview">見る用の画面に戻す</button></p>`);
   $('undo').disabled=!hist.length;$('redo').disabled=!fut.length;hlite();
@@ -535,6 +635,8 @@ const newItem=t=>{
 };
 $('sheet').addEventListener('click',e=>{
   let el=e.target.closest('[data-a]');if(!el)return;
+  if(el.dataset.a==='fixcross'){let n=0;commit(()=>{n=fixCross()});msg(n?`${n}マスを、前のLvに戻しました（元に戻すで戻せます）`:'自動では直せませんでした。赤い枠のマスの開始時間を直してください');return}
+  if(el.dataset.a==='fixct'){let n=0;commit(()=>{n=fixCT()});msg(n?`${n}マスの開始時間を、同じ人が前に入った時間＋${mmss(ctSec())} まで遅らせました（元に戻すで戻せます）`:'そろえる必要のあるマスはありませんでした');return}
   if(el.dataset.a==='slot'){if(viewMode())return;const r=el.getBoundingClientRect(),t=Tabs(Yabs(+el.dataset.t0)+(e.clientY-r.top));const ix=lvAt(t);if(ix<0){msg('先にテンプレ作成でLvを作ってください');return}
     if(clip){pasteTo(ix,'?',+el.dataset.l);return}NEWST=mmss(t);try{editCell(ix,'?',+el.dataset.l)}finally{NEWST=''}return}
   const a=el.dataset.a;
@@ -587,7 +689,7 @@ const readMem=r=>{const v=r.querySelector('.mp').value;const col=(r.querySelecto
 function showCard(ix,kind,ln){
   const it=state.items[ix];const c=(kind==='p'?it.cells:it[kind])[ln];if(!c)return;
   const x={ix,kind,l:ln,cell:c,nm:it.type==='pvp'?'PVP':it.lv};
-  open(`<h3>${esc(x.nm)}・${ln}班</h3><div class="vc ${kind}${kind==='k'&&c.col?' kc-'+esc(c.col):''} big">${listCardInner(x,'')}</div><div class="row"><button type="button" class="ok" id="cn">閉じる</button></div>`,'#cn');
+  open(`<h3>${esc(x.nm)}・${ln}班</h3><div class="vc ${kind}${kcCls(kind)} big">${listCardInner(x,'')}</div><div class="row"><button type="button" class="ok" id="cn">閉じる</button></div>`,'#cn');
   $('cn').onclick=close;
 }
 function editCell(ix,kind,ln){
@@ -596,7 +698,7 @@ function editCell(ix,kind,ln){
   let box=kind==='p'?it.cells:it[kind];const cell=box[ln]||{st:NEWST||'',t:'',m:[],notes:[]};
   const name=it.type==='pvp'?'PVP':it.lv;
   const kindSel=it.type==='lv'?`<label>種類</label><div class="sw" role="group" aria-label="種類" id="kd"><button type="button" data-kd="c" aria-pressed="${kind==='c'}" style="width:auto;padding:0 14px">マルチボス</button><button type="button" data-kd="k" aria-pressed="${kind==='k'}" style="width:auto;padding:0 14px;background:var(--kai);color:var(--kaiInk)">階層</button></div>`:'';
-  const kcolSel=it.type==='lv'?`<div id="kcolw"><label>階層のマスの色</label><div class="sw" role="group" aria-label="階層のマスの色" id="kcol">${KCOL.map(([c,n])=>`<button type="button" class="${c}" data-kc="${c}" aria-pressed="${(kind==='k'?(cell.col||''):'')===c}" style="width:auto;padding:0 12px">${n}</button>`).join('')}</div></div>`:'';
+  const kcolSel=false?`<div id="kcolw"><label>階層のマスの色</label><div class="sw" role="group" aria-label="階層のマスの色" id="kcol">${KCOL.map(([c,n])=>`<button type="button" class="${c}" data-kc="${c}" aria-pressed="${(kind==='k'?(cell.col||''):'')===c}" style="width:auto;padding:0 12px">${n}</button>`).join('')}</div></div>`:'';
   open(`<h3>${esc(name)}・${ln}班</h3>${kindSel}${kcolSel}
   <div class="two"><div><label for="f-st">開始（経過時間）</label><input type="text" id="f-st" value="${esc(cell.st)}" placeholder="例 1:18" inputmode="text"></div>
   <div><label for="f-t">タイマー</label><input type="text" id="f-t" value="${esc(cell.t)}" placeholder="例 0:24"></div></div>
@@ -636,7 +738,7 @@ function editCell(ix,kind,ln){
   $('f-st').addEventListener('input',ctHelp);if(mems){mems.addEventListener('input',ctHelp);mems.addEventListener('change',ctHelp);mems.addEventListener('click',()=>setTimeout(ctHelp));$('nch').addEventListener('click',()=>setTimeout(ctHelp))}
   ctHelp();
   let nk=kind;const setK=k=>{nk=k;dlg.classList.toggle('kk',k!=='c')};setK(kind);
-  let kc=kind==='k'?(cell.col||''):'';const kcb=$('kcol');if(kcb)kcb.addEventListener('click',e=>{const b=e.target.closest('[data-kc]');if(!b)return;kcb.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));kc=b.dataset.kc});
+  let kc='';const kcb=$('kcol');if(kcb)kcb.addEventListener('click',e=>{const b=e.target.closest('[data-kc]');if(!b)return;kcb.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));kc=b.dataset.kc});
   const kd=$('kd');if(kd)kd.addEventListener('click',e=>{const b=e.target.closest('[data-kd]');if(!b)return;kd.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));setK(b.dataset.kd)});
   $('cn').onclick=close;
   if($('cpc'))$('cpc').onclick=()=>{startClip(kind,box[ln],`${name} ${kindName[kind]}・${ln}班`);close()};
@@ -645,7 +747,7 @@ function editCell(ix,kind,ln){
   $('ok').onclick=()=>{
     const m=mems?[...mems.querySelectorAll('.mem')].map(readMem).filter(Boolean).map(v=>nk==='c'?v:{...v,col:''}):[];
     const v={st:$('f-st').value.trim(),t:$('f-t').value.trim(),m,notes:$('f-n').value.split('\n').map(s=>s.trim()).filter(Boolean)};
-    if(nk==='k'&&kc)v.col=kc;
+    delete v.col;
     if(nk!==kind&&it[nk][ln]){msg('この班には、もう'+kindName[nk]+'のマスがあります');return}
     commit(()=>{delete box[ln];if(!v.st&&!v.t&&!m.length&&!v.notes.length)return;(kind==='p'?it.cells:it[nk])[ln]=v});close();
   };
@@ -680,27 +782,29 @@ $('meta').onclick=()=>{
   <label for="f-su">サブタイトル</label><input type="text" id="f-su" value="${esc(state.sub)}">
   <label for="f-sc">スコア表：1行に「Lv,マルチボス,階層」</label><textarea id="f-sc" style="min-height:120px;font-size:13px">${esc(scoreTable().map(r=>r.join(',')).join('\n'))}</textarea><p class="hint">表にないLvは、それより下でいちばん近いLvのスコアで計算します。いまの表は${(()=>{const l=state.items.filter(i=>i.type==='lv').map(i=>lvNum(i.lv)).filter(Boolean);return l.length?`Lv${Math.min(...l)}〜Lv${Math.max(...l)}`:'Lvなし'})()}なので、それ以外のLvを変えても理論値は変わりません。</p>
   <div class="row" style="gap:8px;align-items:center"><label for="f-mc" style="margin:0">人数　マルチボス</label><input type="number" id="f-mc" min="1" max="20" value="${mult('c')}" style="width:70px"><label for="f-mk" style="margin:0">階層</label><input type="number" id="f-mk" min="1" max="20" value="${mult('k')}" style="width:70px"></div><p class="hint">人が入っていないマスを、この人数で見込みます。</p>
+  <label>階層のマスの色（ぜんぶ同じ色になります）</label><div class="sw" role="group" aria-label="階層のマスの色" id="f-kc">${KCOL.filter(c=>c[0]).map(([c,n])=>`<button type="button" class="${c}" data-kc="${c}" aria-pressed="${kcolOf()===c}" style="width:auto;padding:0 12px">${n}</button>`).join('')}</div>
   <label for="f-pn2">参加人数（殴れる回数の計算に使います）</label><input type="text" id="f-pn2" inputmode="numeric" value="${partN()}">
   <label for="f-ct">クールタイム（入った瞬間から）</label><input type="text" id="f-ct" value="${esc(state.ct||'5:00')}" placeholder="5:00">
   <label for="f-tm">班の数（1〜10）</label><input type="text" id="f-tm" inputmode="numeric" value="${state.teams}">
   <label for="f-no">注意書き（1行に1つ。先頭に ! を付けると赤い線で強調）</label><textarea id="f-no" style="min-height:180px">${esc(state.notes.join('\n'))}</textarea>
   <div class="row"><button type="button" id="cn">やめる</button><button type="button" class="ok" id="ok">保存</button></div>`);
   $('cn').onclick=close;
+  {const kb=$('f-kc');if(kb)kb.addEventListener('click',e=>{const b=e.target.closest('[data-kc]');if(!b)return;kb.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))})}
   $('ok').onclick=()=>{const tm=Math.min(10,Math.max(1,parseInt($('f-tm').value)||9));const scs=$('f-sc').value.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[，．]/g,c=>c==='，'?',':'.').split('\n').map(l=>l.split(/[,\t、 ]+/).map(x=>+String(x).replace(/[^\d.]/g,''))).filter(r=>r.length>=3&&r[0]>0).map(r=>[r[0],r[1]||0,r[2]||0]).sort((a,b)=>a[0]-b[0]);
     const mc=parseInt($('f-mc').value)||3,mk=parseInt($('f-mk').value)||5;
-    const pn=Math.min(20,Math.max(1,parseInt($('f-pn2').value)||20));
-    commit(()=>{state.part=pn;state.mult={c:mc,k:mk};state.scores=scs.length?scs:null;state.title=$('f-ti').value.trim();state.ct=sec($('f-ct').value)<1e9?$('f-ct').value.trim():'5:00';state.sub=$('f-su').value.trim();state.teams=tm;state.notes=$('f-no').value.split('\n').map(s=>s.trim()).filter(Boolean)});close()};
+    const pn=Math.min(20,Math.max(1,parseInt($('f-pn2').value)||20));const kcv=(dlg.querySelector('#f-kc [aria-pressed=true]')||{dataset:{kc:kcolOf()}}).dataset.kc;
+    commit(()=>{state.kcol=kcv;state.part=pn;state.mult={c:mc,k:mk};state.scores=scs.length?scs:null;state.title=$('f-ti').value.trim();state.ct=sec($('f-ct').value)<1e9?$('f-ct').value.trim():'5:00';state.sub=$('f-su').value.trim();state.teams=tm;state.notes=$('f-no').value.split('\n').map(s=>s.trim()).filter(Boolean)});close()};
 };
 
 /* Excel と受け渡し：1行＝1マス。列は「Lv・班・種類・開始・時間・色・メンバー…」 */
-const XH=['Lv','班','種類','開始','時間','色'];
+const XH=['Lv','班','種類','開始','時間'];
 const colJa={red:'赤',green:'緑',yellow:'黄',blue:'青',white:'白'},colEn=Object.fromEntries(Object.entries(colJa).map(([k,v])=>[v,k]));
 function toTSV(){
   const rows=[];let mx=3;
   state.items.forEach(it=>{if(it.type!=='lv')return;
     [['c','マルチボス'],['k','階層']].forEach(([k,kn])=>Object.entries(it[k]).sort((a,b)=>sec(a[1].st)-sec(b[1].st)||a[0]-b[0]).forEach(([l,c])=>{
       const ms=(c.m||[]).map(v=>{let t=v.p?pName(v.p):normName(v.n||'').name;if(k==='c'&&v.col&&colJa[v.col])t+='/'+colJa[v.col];return memBk(v)?`（${t}）`:t});
-      mx=Math.max(mx,ms.length);rows.push([it.lv,l,kn,c.st||'',c.t||'',k==='k'&&c.col?colJa[c.col]||'':'',...ms])}))});
+      mx=Math.max(mx,ms.length);rows.push([it.lv,l,kn,c.st||'',c.t||'',...ms])}))});
   const head=[...XH,...Array.from({length:mx},(_,i)=>'メンバー'+(i+1))];
   return [head,...rows].map(r=>r.map(x=>String(x).replace(/[\t\r\n]+/g,' ')).join('\t')).join('\n');
 }
@@ -709,7 +813,7 @@ function fromTSV(text){
   let rows=String(text||'').replace(/\r/g,'').split('\n').map(r=>r.split('\t')).filter(r=>r.some(x=>x.trim()));
   if(!rows.length)throw new Error('貼り付けた表が空です');
   // 見出しの行があれば、その順番で読む（なければ Lv・班・種類・開始・時間・色・メンバー… の順）
-  let idx={Lv:0,'班':1,'種類':2,'開始':3,'時間':4,'色':5},mem0=6,mcols=null;
+  let idx={Lv:0,'班':1,'種類':2,'開始':3,'時間':4},mem0=5,mcols=null;
   const h=rows[0].map(x=>x.trim());
   if(h.some(x=>/^(Lv|LV|レベル|班|種類|開始)$/.test(x))){
     idx={};mcols=[];h.forEach((x,i)=>{const k=/^(Lv|LV|レベル)$/.test(x)?'Lv':/^班/.test(x)?'班':/^(種類|ボス)$/.test(x)?'種類':/^(開始|時刻|入る時間)$/.test(x)?'開始':/^(時間|タイマー|秒数)$/.test(x)?'時間':/^色$/.test(x)?'色':/^(メンバー|名前|人)/.test(x)?'m':'';if(k==='m')mcols.push(i);else if(k&&idx[k]==null)idx[k]=i});
@@ -731,7 +835,6 @@ function fromTSV(text){
     if(it[k][ln]){errs.push(`${line}行目：Lv${n}の${ln}班の${kindName[k]}が2つあります（あとの行を使いました）`)}
     const ms=(mcols||r.map((_,i)=>i).filter(i=>i>=mem0)).map(i=>memOf(r[i])).filter(Boolean).map(v=>k==='k'?{...v,col:''}:v);
     const cell={st:st?mmss(sec(st)):'',t:tm?mmss(sec(tm))||tm:'',m:ms,notes:[]};
-    if(k==='k'){const c=g('色');if(c&&!colEn[c])errs.push(`${line}行目：色「${c}」は赤・緑・黄・青・白で入れてください`);cell.col=colEn[c]||''}
     it[k][ln]=cell;teams=Math.max(teams,ln)});
   if(!lvs.size)throw new Error(errs[0]||'読める行がありませんでした');
   return {items:[...lvs.entries()].sort((a,b)=>a[0]-b[0]).map(x=>x[1]),teams,errs,rows:rows.length};
@@ -766,7 +869,7 @@ $('more').onclick=()=>{
   <p class="hint">.json ファイルを保存して、Discord などで送れます。受け取った人は「ファイルを読み込む」で開きます。</p>
   <div class="row" style="margin-top:4px"><button type="button" id="fs">ファイルに保存</button><label class="filebtn">ファイルを読み込む<input type="file" id="fl" accept=".json,application/json,text/plain"></label></div>
   <h4>② Excel と受け渡し</h4>
-  <p class="hint">1行が1マスです。列は「Lv・班・種類（マルチボス／階層）・開始・時間・色（階層だけ）・メンバー1・メンバー2…」。予備凸は（名前）、マルチボスの色は「名前/赤」。メンバーは名前か番号で入れます。まず「Excel用にコピー」でいまの表をExcelに貼ると形がわかります。</p>
+  <p class="hint">1行が1マスです。列は「Lv・班・種類（マルチボス／階層）・開始・時間・メンバー1・メンバー2…」。予備凸は（名前）、マルチボスの色は「名前/赤」。メンバーは名前か番号で入れます。まず「Excel用にコピー」でいまの表をExcelに貼ると形がわかります。</p>
   <div class="row" style="margin-top:4px"><button type="button" id="xc">Excel用にコピー</button></div>
   <textarea id="f-xl" style="min-height:90px;font-size:12px" placeholder="Excelで範囲を選んでコピーし、ここに貼り付け（見出しの行もいっしょに）" aria-label="Excelから貼り付け"></textarea>
   <div class="row" style="margin-top:4px"><button type="button" id="xl">貼り付けた表を反映</button></div>
@@ -838,6 +941,39 @@ $('q').addEventListener('input',()=>{if(viewMode()&&vStyle==='list')draw();else 
 const ctSec=()=>{const t=sec(state.ct||'5:00');return t<1e9?t:300};
 function normName(v){let raw=String(v).trim();const pos=(raw.match(/（(左|中|右)）/)||[])[1]||'';raw=raw.replace(/（(左|中|右)）/g,'').trim();const bk=/^[（(].*[）)]$/.test(raw);raw=raw.replace(/[（）()]/g,'').trim();const num=(raw.match(/\d+/g)||[]).join('/');const name=raw.replace(/\d+/g,'').trim()||raw;return {name,num,bk,pos}}
 let CTW=new Set();
+// クールタイム開けにそろえる：同じ人が前に入った時間＋クールタイム より早いマスを、その時間まで遅らせる
+// Lvの区切りを直す：次のLvのマスで、前のLvの最後のマスより前に始まるものを、前のLvに戻す（同じ班・種類が空いているとき）
+function fixCross(){let n=0,again=true,guard=0;
+  while(again&&guard++<50){again=false;const L=lvSpans().filter(x=>!x.empty);
+    for(let i=0;i+1<L.length;i++){const A=state.items[L[i].ix],B=state.items[L[i+1].ix];
+      ['c','k'].forEach(k=>Object.entries(B[k]).forEach(([l,c])=>{if(+l<=state.teams&&sec(c.st)<1e9&&sec(c.st)<=L[i].end&&!A[k][l]){A[k][l]=c;delete B[k][l];n++;again=true}}));
+      if(again)break}}
+  return n}
+function fixCT(){
+  // Lvの順番は変えない：Lvごとに、前のLvでずれた分だけ後ろのLvもずらしてから、同じ人が前に入った時間＋クールタイムにそろえる
+  const ct=ctSec(),last=new Map();let carry=0,prevMax=-1,moved=0;
+  state.items.forEach(it=>{
+    if(it.type!=='lv')return;
+    const cs=[];['c','k'].forEach(k=>Object.entries(it[k]).forEach(([l,c])=>{if(+l<=state.teams&&sec(c.st)<1e9)cs.push({k,c,s0:sec(c.st)})}));
+    if(!cs.length)return;
+    const start0=Math.min(...cs.map(x=>x.s0));
+    // 前のLvのマスより前に始まらないようにする
+    if(start0+carry<=prevMax)carry+=prevMax+1-(start0+carry);
+    cs.forEach(x=>x.t=x.s0+carry);
+    const done=new Set();
+    while(done.size<cs.length){
+      let x=null;cs.forEach(t=>{if(done.has(t))return;if(!x||t.t<x.t||(t.t===x.t&&t.k==='c'&&x.k!=='c'))x=t});
+      const ms=(x.c.m||[]).filter(v=>state.ctBackup||!memBk(v));
+      const need=ms.reduce((m,v)=>last.has(memKey(v))?Math.max(m,last.get(memKey(v))+ct):m,-1);
+      if(need>x.t){x.t=need;continue}
+      done.add(x);ms.forEach(v=>last.set(memKey(v),x.t));
+    }
+    cs.forEach(x=>{if(x.t!==x.s0){x.c.st=mmss(x.t);moved++}});
+    carry+=Math.min(...cs.map(x=>x.t))-(start0+carry);
+    prevMax=Math.max(...cs.map(x=>x.t));
+  });
+  return moved;
+}
 function people(){
   const P=new Map();
   state.items.forEach(it=>{
@@ -880,41 +1016,49 @@ $('tpl').onclick=()=>{
   const o={...TPL,teams:state.teams};
   const fld=(id,lab,val,ex,num)=>`<div><label for="${id}">${lab}</label><input type="text" id="${id}" ${num?'inputmode="numeric"':''} value="${esc(String(val))}"><small class="ex">${ex}</small></div>`;
   open(`<h3>テンプレ作成</h3>
-  <p class="hint">Lvごとに「マルチボス1マス＋階層1マス」を作り、班を順番に使って並べます。いまの表は置き換わります（元に戻すで戻せます）。</p>
+  <p class="hint">作り方を選ぶと、下の「くらべる」に3つの作り方の理論値が出ます。いまの表は置き換わります（元に戻すで戻せます）。</p>
+  <div class="tsec"><h4>0. 作り方</h4>${TPL_MODES.map(([v,n])=>`<label class="ck" style="display:block;margin:4px 0"><input type="radio" name="t-m" value="${v}"${(o.mode||'rec')===v?' checked':''}> ${esc(n)}</label>`).join('')}
+    <small class="ex">AIの作り方（上の2つ）は、60分ぎりぎりまで作ります。</small></div>
   <div class="tsec"><h4>1. 大きさ</h4><div class="two">
-    <div><label for="t-n">班の数</label><select id="t-n" class="sel">${Array.from({length:10},(_,i)=>`<option${i+1===o.teams?' selected':''}>${i+1}</option>`).join('')}</select><small class="ex">使う班（1〜10）</small></div>
+
     ${fld('t-lv','何Lvまで作る？',o.maxLv,'60分に入らないLvは作りません',1)}</div>
-    <p class="tw" id="t-w" hidden>⚠ Lvが上がるとワンパンできず、スコアが理論値を下回ることがあります。上げすぎに注意してください。</p></div>
-  <div class="tsec"><h4>2. 1マスに入る人数</h4><div class="two">${fld('t-nc','マルチボス（人）',o.nc,'',1)}${fld('t-nk','階層（人）',o.nk,'',1)}</div></div>
+    <p class="tw" id="t-w" hidden>⚠ Lv22以降はスコアが増えないのに、ボスは強くなります。上げすぎに注意してください。</p></div>
+  <div class="tsec"><h4>2. 班（メンバーは班で固定）</h4><div class="two">${fld('t-kt','1班の人数',o.kt,'メンバー1から順に分けます（3なら 1班＝1〜3、2班＝4〜6…）',1)}<div><label>班の数</label><p id="t-tn" style="margin:6px 0 0;font-weight:700"></p><small class="ex">20人 ÷ 1班の人数</small></div></div>
+    <small class="ex">マスにはその班の人がそのまま入ります。マルチボスは1班で、階層は空いている班が入ります。あとからメンバーを動かしてもかまいません。</small></div>
   <div class="tsec"><h4>3. 時間（分:秒）</h4>
     <div class="tl-fig" aria-hidden="true"><span class="c">Lv1 マルチボス</span><span class="a">→ 演出</span><span class="k">階層</span><span class="a">→ 演出</span><span class="c">Lv2 マルチボス</span><span class="a">→ …</span></div>
     <div class="two">${fld('t-f','Lv1のマルチボス開始',o.first,'戦争が始まってからの時間')}<div></div></div>
     <div class="two">${fld('t-tc','マルチボスのタイマー',o.tc,'1回にかかる時間')}${fld('t-tk','階層のタイマー',o.tk,'1回にかかる時間')}</div>
     <div class="two">${fld('t-ef','演出の時間',o.ef,'マルチボス→階層、階層→次のLvのマルチボス の間（共通）')}<div></div></div></div>
-  <div class="tsec"><h4>4. メンバー</h4><label class="ck"><input type="checkbox" id="t-a" checked> 自動で入れる</label><small class="ex" style="display:block">クールタイム${esc(mmss(ctSec()))}が明けた人から、入った回数が少ない順に入れます。人がそろわないときは、そろうまで開始を遅らせます。</small></div>
+  <div class="tsec"><h4>4. メンバー</h4><label class="ck"><input type="checkbox" id="t-a" checked> 自動で入れる</label><small class="ex" style="display:block">班ごとにクールタイム${esc(mmss(ctSec()))}が明けてから入れます。明けていないときは、明けるまで開始を遅らせます。</small></div>
   <div class="tprev" id="t-pv" aria-live="polite"></div>
   <div class="row"><button type="button" id="t-rs">初期値に戻す</button><button type="button" id="cn">やめる</button><button type="button" class="ok" id="ok">作る</button></div>`,'#t-lv');
-  const read=()=>({teams:+$('t-n').value,maxLv:Math.min(60,Math.max(1,parseInt($('t-lv').value)||20)),nc:Math.min(20,Math.max(0,parseInt($('t-nc').value)||0)),nk:Math.min(20,Math.max(0,parseInt($('t-nk').value)||0)),first:$('t-f').value.trim(),ef:$('t-ef').value.trim()||'0',tc:$('t-tc').value.trim(),tk:$('t-tk').value.trim(),auto:$('t-a').checked});
+  const read=()=>({mode:(dlg.querySelector('[name=t-m]:checked')||{value:'rec'}).value,kt:Math.min(5,Math.max(2,parseInt($('t-kt').value)||3)),maxLv:Math.min(60,Math.max(1,parseInt($('t-lv').value)||20)),first:$('t-f').value.trim(),ef:$('t-ef').value.trim()||'0',tc:$('t-tc').value.trim(),tk:$('t-tk').value.trim(),auto:$('t-a').checked});
   const bad=p=>['first','tc','tk','ef'].filter(k=>tsec(p[k])>=1e9);
-  const prev=()=>{const p=read();$('t-w').hidden=!(p.maxLv>20);const pv=$('t-pv');
+  const sumOf=it=>it.reduce((t,x)=>{const n=lvNum(x.lv);return t+['c','k'].reduce((u,k)=>u+Object.values(x[k]).reduce((v,c)=>v+perHead(n,k)*heads(k,c),0),0)},0);
+  const hitsOf=it=>it.reduce((t,x)=>t+['c','k'].reduce((u,k)=>u+Object.values(x[k]).reduce((v,c)=>v+heads(k,c),0),0),0);
+  const prev=()=>{const p=read();const ai=p.mode!=='simple';dlg.classList.toggle('t-ai',ai);{const T=Math.min(10,Math.ceil(state.roster.length/p.kt));$('t-tn').textContent=`${T}班`+(Math.ceil(state.roster.length/p.kt)>10?'（10班まで）':'')}$('t-w').hidden=!(p.maxLv>21)||ai;const pv=$('t-pv');
     const b=bad(p);if(b.length){pv.innerHTML=`<b>⚠ 時間は「0:24」のように 分:秒 で入れてください</b>`;return null}
-    const r=makeItems(p,state.roster,ctSec());const it=r.items;
+    const r=makeTpl(p,state.roster,ctSec());const it=r.items;
     const cs=it.flatMap(x=>[...Object.values(x.c),...Object.values(x.k)]);const last=cs.reduce((m,c)=>Math.max(m,sec(c.st)+(sec(c.t)<1e9?sec(c.t):0)),0);
-    const sum=it.reduce((t,x)=>{const n=lvNum(x.lv);return t+Object.keys(x.c).length*perHead(n,'c')*mult('c')+Object.keys(x.k).length*perHead(n,'k')*mult('k')},0);
+    const sum=sumOf(it),mx=state.roster.length*Math.floor(3600/Math.max(60,ctSec()));
+    const cmp=TPL_MODES.map(([v,nm])=>{const q=makeTpl({...p,mode:v},state.roster,ctSec()).items;return `<tr${v===p.mode?' class="on"':''}><th>${esc(nm.split('：')[0])}</th><td>${yen(sumOf(q))}</td><td>${hitsOf(q)}／${mx}</td><td>Lv${q.length}</td></tr>`}).join('');
     const L1=it[0],L2=it[1],fc=x=>x&&Object.values(x.c)[0],fk=x=>x&&Object.values(x.k)[0];
     pv.innerHTML=`<h4>できあがり</h4><ul>
+      <li>${esc((TPL_MODES.find(m=>m[0]===p.mode)||['',''])[1])}</li>
       <li>Lv1〜Lv${it.length}（${r.teams}班）${r.cut?`<span class="w">　Lv${it.length+1}以上は60分に入らないので作りません</span>`:''}</li>
       <li>例：Lv1 ${fc(L1)?`マルチボス ${fc(L1).st}`:''}${fk(L1)?`・階層 ${fk(L1).st}`:''}${L2?` → Lv2 ${fc(L2)?`マルチボス ${fc(L2).st}`:''}${fk(L2)?`・階層 ${fk(L2).st}`:''}`:''}</li>
       <li>最後のマスが終わるのは ${mmss(last)}</li>
       ${p.auto?`<li class="${r.short?'w':''}">${r.short?`⚠ 人数が足りず ${r.short}マスが空きます`:'空きマスはありません'}${r.late?`（クールタイム待ちで ${r.late}か所の開始を遅らせます）`:''}</li>`:''}
-      <li>理論値スコア ${yen(sum)}</li></ul>`;return {p,r}};
+      <li>理論値スコア ${yen(sum)}　殴り回数 ${hitsOf(it)}／${mx}</li></ul>
+      <h4 style="margin-top:6px!important">くらべる</h4><table class="tcmp"><tr><th></th><th>理論値</th><th>殴り回数</th><th>最後のLv</th></tr>${cmp}</table>`;return {p,r}};
   dlg.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',prev));dlg.querySelectorAll('select,input[type=checkbox]').forEach(el=>el.addEventListener('change',prev));prev();
-  $('t-rs').onclick=()=>{const d={...TPL};$('t-lv').value=d.maxLv;$('t-nc').value=d.nc;$('t-nk').value=d.nk;$('t-f').value=d.first;$('t-ef').value=d.ef;$('t-tc').value=d.tc;$('t-tk').value=d.tk;$('t-a').checked=true;$('t-n').value=String(d.teams);prev()};
+  $('t-rs').onclick=()=>{const d={...TPL};$('t-lv').value=d.maxLv;$('t-f').value=d.first;$('t-ef').value=d.ef;$('t-tc').value=d.tc;$('t-tk').value=d.tk;$('t-kt').value=d.kt;$('t-a').checked=true;dlg.querySelectorAll('[name=t-m]').forEach(x=>x.checked=x.value===d.mode);prev()};
   $('cn').onclick=close;
   $('ok').onclick=()=>{
     const x=prev();if(!x){msg('時間の書き方を直してください（例 0:24）');return}const {p,r}=x;
     commit(()=>{state.items=r.items;state.teams=r.teams});close();
-    msg((r.cut?`60分に収まらないため、Lv${r.items.length+1}〜Lv${p.maxLv}は作りませんでした。`:'')+`テンプレを作りました（Lv1〜Lv${r.items.length}、${r.teams}班、理論値 ${yen(scores().t)}）。`+(r.late?`クールタイムが明けるのを待つため、${r.late}か所で開始時間を後ろにずらしました。`:'')+(r.short?`人数が足りず、${r.short}マスが埋まりませんでした。`:'')+(p.maxLv>20?'Lvが高いとワンパンできないことがあります。上げすぎに注意してください。':''));
+    TPL.mode=p.mode;TPL.kt=p.kt;msg((r.cut?`60分に収まらないため、Lv${r.items.length+1}〜Lv${p.maxLv}は作りませんでした。`:'')+`テンプレを作りました（Lv1〜Lv${r.items.length}、${r.teams}班、理論値 ${yen(scores().t)}）。`+(r.late?`クールタイムが明けるのを待つため、${r.late}か所で開始時間を後ろにずらしました。`:'')+(r.short?`人数が足りず、${r.short}マスが埋まりませんでした。`:'')+(p.maxLv>21?'Lv22以降はスコアが増えないのに、ボスは強くなります。上げすぎに注意してください。':''));
   };
 };
 $('wipe').onclick=()=>{
@@ -933,13 +1077,16 @@ $('wipe').onclick=()=>{
 $('ros').onclick=()=>{
   const cnt=new Map();cards().forEach(x=>(x.cell.m||[]).forEach(v=>v.p&&cnt.set(v.p,(cnt.get(v.p)||0)+1)));
   open(`<h3>メンバー（20人）</h3><p class="hint">ここで名前を直すと、表のすべてのマスの名前が変わります。番号は1〜20で固定です。人を入れ替えるときは名前を書き換えてください。</p>
-  <div class="ros">${state.roster.map(r=>`<label class="rr"><b>${r.no}</b><input type="text" data-no="${r.no}" value="${esc(r.name)}" aria-label="${r.no}番の名前"><small>${cnt.get(r.no)||0}マス</small></label>`).join('')}</div>
+  <p class="hint">右の色を選んで保存すると、その人が入っている<b>マルチボスのマスすべて</b>に、その色をまとめて付けます（1回だけ付けます。あとから足したマスには付きません）。「そのまま」は変えません。</p>
+  <div class="ros">${state.roster.map(r=>`<label class="rr"><b>${r.no}</b><input type="text" data-no="${r.no}" value="${esc(r.name)}" aria-label="${r.no}番の名前"><small>${cnt.get(r.no)||0}マス</small><select class="rc" data-no="${r.no}" aria-label="${r.no}番のマルチボスの色"><option value="-">そのまま</option>${COL.map(([c,n])=>`<option value="${c}">${c?n:'色なし'}</option>`).join('')}</select></label>`).join('')}</div>
   <div class="row"><button type="button" id="cn">やめる</button><button type="button" class="ok" id="ok">保存</button></div>`,'#ok');
   $('cn').onclick=close;
   $('ok').onclick=()=>{const v=[...dlg.querySelectorAll('.ros input')].map(i=>({no:+i.dataset.no,name:i.value.trim()}));
     const names=v.map(r=>r.name).filter(Boolean);const dup=names.find((n,i)=>names.indexOf(n)!==i);
     if(dup){msg(`「${dup}」が2回入っています。1人1回にしてください`);return}
-    commit(()=>{state.roster=v});close();msg('名簿を保存しました。表の名前も変わりました')};
+    const cs=[...dlg.querySelectorAll('.ros select.rc')].map(x=>[+x.dataset.no,x.value]).filter(x=>x[1]!=='-');let painted=0;
+    commit(()=>{state.roster=v;cs.forEach(([no,c])=>state.items.forEach(it=>{if(it.type!=='lv')return;Object.values(it.c).forEach(cell=>(cell.m||[]).forEach(m=>{if(m.p===no){m.col=c;painted++}}))}))});close();
+    msg('名簿を保存しました。表の名前も変わりました'+(cs.length?`。マルチボスの${painted}か所に色を付けました（元に戻すで戻せます）`:''))};
 };
 $('tms').onchange=e=>{const n=+e.target.value;commit(()=>{state.teams=n});const hc=hiddenCount();msg(hc?`班を${n}つにしました。${n+1}班以降の${hc}マスは隠れています（消えてはいません）`:`班を${n}つにしました`)};
 $('ppl').onclick=()=>{
@@ -959,6 +1106,10 @@ $('ppl').onclick=()=>{
 /* ドラッグ＆ドロップ：そのまま＝移動（相手がいれば入れ替え）、Ctrl（⌘/option）を押しながら＝コピー */
 let drag=null;
 const nm0=x=>x.type==='pvp'?'PVP':x.lv;
+// その人たちがクールタイム明けで入れる時間（t以降で、前に入った時間＋クールタイム）
+function ctReady(ms,t){const ct=ctSec(),keys=new Set(ms.filter(v=>state.ctBackup||!memBk(v)).map(memKey));if(!keys.size)return t;
+  const ent=[];cards().forEach(x=>{if(x.l>state.teams)return;const s0=sec(x.cell.st);if(s0>=1e9)return;(x.cell.m||[]).forEach(v=>{if(keys.has(memKey(v))&&(state.ctBackup||!memBk(v)))ent.push(s0)})});
+  for(let g=0;g<50;g++){const bad=ent.filter(e=>e<=t&&t<e+ct);if(!bad.length)break;t=Math.max(...bad)+ct}return t}
 const isCopy=e=>e.ctrlKey||e.metaKey||e.altKey;
 const sh=$('sheet');
 sh.addEventListener('dragstart',e=>{if(viewMode()){e.preventDefault();return}const cd=e.target.closest&&e.target.closest('.cd');if(!cd)return;
@@ -967,19 +1118,28 @@ sh.addEventListener('dragstart',e=>{if(viewMode()){e.preventDefault();return}con
 sh.addEventListener('dragend',e=>{drag=null;document.body.classList.remove('dnd');sh.querySelectorAll('.dragging,.dropok,.dropng').forEach(x=>x.classList.remove('dragging','dropok','dropng'))});
 const dropTime=(e,td)=>{const r=td.getBoundingClientRect();const yy=Yabs(+td.dataset.t0)+(e.clientY-drag.oy-r.top);let t=Tabs(yy);if(drag.t<1e9&&Math.abs(yy-Yabs(drag.t))<8)t=drag.t;return t};
 const dropTarget=e=>{const td=e.target.closest&&e.target.closest('td.e');if(!td||!drag)return null;
-  if(td.classList.contains('tl')){const t=dropTime(e,td),i=drag.k==='p'?drag.i:lvAt(t),it=state.items[i];if(!it)return null;return {td,it,i,l:+td.dataset.l,ok:true,t}}
+  if(td.classList.contains('tl')){const cp=isCopy(e),t=dropTime(e,td),i=drag.k==='p'?drag.i:lvAt(t,cp?undefined:drag.i),it=state.items[i];if(!it)return null;
+    const l=+td.dataset.l,box=drag.k==='p'?it.cells:it[drag.k],same=i===drag.i&&l===drag.l;
+    // コピーは空いている班だけ。移動は自分の場所か空いている班
+    const ok=cp?!box[l]:(same||!box[l]);return {td,it,i,l,ok,t,cp,same,full:!!box[l]}}
   const it=state.items[+td.dataset.i];if(!it)return null;
   const ok=it.type==='pvp'?drag.k==='p':drag.k!=='p';return {td,it,i:+td.dataset.i,l:+td.dataset.l,ok}};
 sh.addEventListener('dragover',e=>{const t=dropTarget(e);if(!t)return;e.preventDefault();
   sh.querySelectorAll('.dropok,.dropng').forEach(x=>x!==t.td&&x.classList.remove('dropok','dropng'));
   t.td.classList.toggle('dropok',t.ok);t.td.classList.toggle('dropng',!t.ok);e.dataTransfer.dropEffect=t.ok?(isCopy(e)?'copy':'move'):'none'});
 sh.addEventListener('drop',e=>{const t=dropTarget(e);if(!t)return;e.preventDefault();const d=drag;
-  if(!t.ok){msg(d.k==='p'?'PVPのマスはPVPの行にだけ置けます':'マルチボス・階層のマスはPVPの行には置けません');return}
+  if(!t.ok){if(t.t!=null){msg(`${nm0(t.it)}の${t.l}班には、もう${kindName[d.k]||'PVP'}のマスがあります。${t.cp?'コピーは空いている班に置いてください':'別の班か時間に置いてください'}`);return}
+    msg(d.k==='p'?'PVPのマスはPVPの行にだけ置けます':'マルチボス・階層のマスはPVPの行には置けません');return}
   const si=state.items[d.i],sb=d.k==='p'?si.cells:si[d.k],db=t.it.type==='pvp'?t.it.cells:t.it[d.k];
   if(t.t!=null){const nst=mmss(t.t),same=sb===db&&d.l===t.l;
     if(same&&sec(sb[d.l].st)===t.t)return;
     if(!same&&db[t.l]){msg(`${nm0(t.it)}の${t.l}班には、もう${kindName[d.k]||'PVP'}のマスがあります。別の班か時間に置いてください`);return}
-    if(isCopy(e)){commit(()=>{const c=clone(sb[d.l]);c.st=nst;db[t.l]=c});msg(`${nm0(t.it)} ${t.l}班・${nst}にコピーしました`)}
+    if(t.cp){const src=sb[d.l],t2=ctReady(src.m||[],Math.max(t.t,sec(src.st)<1e9?sec(src.st):0));
+      // 遅らせた時間のLvに入れる（その班が空いていれば）
+      let it2=t.it;if(d.k!=='p'&&t2!==t.t){const i2=lvAt(t2),c2=state.items[i2];if(c2&&c2.type==='lv'&&!c2[d.k][t.l])it2=c2}
+      const db2=d.k==='p'?it2.cells:it2[d.k],st2=mmss(t2);
+      commit(()=>{const c=clone(src);c.st=st2;db2[t.l]=c});
+      msg(`${nm0(it2)} ${t.l}班・${st2}にコピーしました${t2!==t.t?`（クールタイム明けに合わせて ${nst} → ${st2}）`:''}。元のマスはそのままです`)}
     else{commit(()=>{const c=sb[d.l];c.st=nst;if(!same)delete sb[d.l];db[t.l]=c});msg(`${nm0(t.it)} ${t.l}班・${nst}に移動しました（元に戻すで取り消せます）`)}
     return}
   if(sb===db&&d.l===t.l)return;
