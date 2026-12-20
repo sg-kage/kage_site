@@ -20,9 +20,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#fff;--ink:#101a1f;--mute:#5b6a70;--line:#d9e2e5;--kai:#3fb4c2;--kaiInk:#05343a;--col:#fff;--pvp:#c2185b;--band:#0f3b44;--soft:#eef8f9;--subk:#e3f4f6;--hi:#ffd84d}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0d1418;--ink:#e8f0f2;--mute:#9aabb1;--line:#24323a;--kai:#2a8d99;--kaiInk:#eafcff;--col:#17232a;--pvp:#e0558f;--band:#0a2a31;--soft:#132026;--subk:#12262b}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#0d1418;--ink:#e8f0f2;--mute:#9aabb1;--line:#24323a;--kai:#2a8d99;--kaiInk:#eafcff;--col:#17232a;--pvp:#e0558f;--band:#0a2a31;--soft:#132026;--subk:#12262b}
+:root{color-scheme:dark;--bg:#0b0c0e;--ink:#eceff1;--mute:#9aa3a8;--line:#2b3035;--kai:#2a8d99;--kaiInk:#eafcff;--col:#16191c;--pvp:#e0558f;--band:#000;--soft:#15181b;--subk:#12262b;--hi:#ffd84d}
+:root[data-theme=light]{color-scheme:light;--bg:#fff;--ink:#101a1f;--mute:#5b6a70;--line:#d9e2e5;--kai:#3fb4c2;--kaiInk:#05343a;--col:#fff;--pvp:#c2185b;--band:#0f3b44;--soft:#eef8f9;--subk:#e3f4f6;--hi:#ffd84d}
+.pr.light{background:#fff;color:#101a1f;--bg:#fff;--ink:#101a1f;--mute:#5b6a70;--line:#d9e2e5;--kai:#3fb4c2;--kaiInk:#05343a;--col:#fff;--pvp:#c2185b;--band:#0f3b44;--soft:#eef8f9;--subk:#e3f4f6;--hi:#ffd84d}
+:root[data-theme=light] .bar button:not(.go),:root[data-theme=light] .bar select{background:#1f5a66;border-color:transparent}:root[data-theme=light] .bar input{background:#fff;color:#111;border-color:transparent}
+:root[data-theme=light] .ph,.pr.light .ph{background:var(--band);border-color:var(--band)}:root[data-theme=light] .ph p,.pr.light .ph p{color:#b8d7dd}
+:root[data-theme=light] .cd .m span.ctw,.pr.light .cd .m span.ctw{background:#fff;color:#c62828}
+.sbar .hw em,.sbar .hw small{color:#ff5252}.sbar small{font-size:12px;color:var(--mute)}
+
+
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "M PLUS 1p","Hiragino Sans","Noto Sans JP","Noto Sans CJK JP",sans-serif;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -31,13 +37,13 @@ button,input,select,textarea{font:inherit;color:inherit}
 </head>
 <body>
 <style>
-.bar{position:sticky;top:0;z-index:20;background:var(--band);color:#eafcff;padding:10px 16px}
+.bar{position:sticky;top:0;z-index:20;background:var(--band);border-bottom:1px solid #22262a;color:#eafcff;padding:10px 16px}
 .bar div{max-width:1400px;margin:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .bar h1 .home{color:#b8d7dd;text-decoration:none;margin-right:8px;font-size:22px}
 .bar h1 .beta{display:inline-block;margin-left:8px;padding:1px 7px;border-radius:4px;background:#ff0055;color:#fff;font-size:12px;vertical-align:3px}
 .bar h1{font-size:20px;margin:0 auto 0 0;font-weight:800}
-.bar button,.bar select{height:44px;padding:0 14px;border-radius:8px;border:0;background:#1f5a66;color:#fff;cursor:pointer;font-size:15px}
-.bar input{height:44px;width:11em;padding:0 10px;border-radius:8px;border:0;font-size:16px;background:#fff;color:#111}
+.bar button,.bar select{height:44px;padding:0 14px;border-radius:8px;border:1px solid #33383d;background:#1c1f23;color:#fff;cursor:pointer;font-size:15px}
+.bar input{height:44px;width:11em;padding:0 10px;border-radius:8px;border:1px solid #33383d;font-size:16px;background:#16191c;color:#eceff1}
 @media(max-width:700px){.bar{position:static}.bar h1{flex-basis:100%}}
 .bar button.go{background:#ffd84d;color:#222;font-weight:800}
 .bar button:disabled{opacity:.5}
@@ -50,15 +56,15 @@ button,input,select,textarea{font:inherit;color:inherit}
 <button id="meta" type="button">タイトル・注意書き</button>
 <select id="paper" aria-label="用紙"><option value="a3">A3横</option><option value="a4">A4横</option></select><select id="zoom" aria-label="PDFの文字の大きさ"><option value="1400">文字 大</option><option value="1800" selected>文字 中</option><option value="2300">文字 小</option></select>
 <button id="pdf" class="go" type="button">PDFを作る</button>
-<button id="more" type="button">データの受け渡し</button>
+<button id="more" type="button">データの受け渡し</button><select id="theme" aria-label="色"><option value="dark">黒</option><option value="light">白</option></select>
 </div></header>
 <p id="msg">β版です。入力した内容はこのブラウザに保存されます。カードはドラッグで移動、Ctrl（Macは⌘かoption）を押しながらドロップでコピーできます。タップで編集、空いたところをタップで追加。Ctrl+Zで元に戻す。</p>
 
 <style>
 .sheet{max-width:1400px;margin:0 auto 24px;padding:0 16px}
-.ph{padding:16px 18px 12px;background:var(--band);color:#eafcff;border-radius:10px 10px 0 0}
+.ph{padding:16px 18px 12px;background:#000;border:1px solid #22262a;border-bottom:3px solid var(--kai);color:#eafcff;border-radius:10px 10px 0 0}
 .ph h2{font-size:clamp(24px,5vw,40px);line-height:1.05;margin:0 0 4px;font-weight:800}
-.ph p{margin:0;color:#b8d7dd;font-size:14px}
+.ph p{margin:0;color:#9aa3a8;font-size:14px}
 .nt{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin:10px 0}
 .nt p{margin:0;padding:8px 12px;border-left:4px solid var(--kai);background:var(--soft);font-size:14px;white-space:pre-wrap}
 .nt p.w{border-color:var(--pvp)}
@@ -97,7 +103,7 @@ th.lvcol .lvlb b{display:block;font-size:15px;font-weight:800}th.lvcol .lvlb sma
 .colhead,.board{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:0 4px;padding:0 4px}
 .colhead{background:var(--band);color:#eafcff;border-radius:8px 8px 0 0}
 .ch{display:flex;align-items:center;justify-content:center;gap:4px;padding:6px 0;font-weight:800;font-size:14px}
-.ch .addc{width:30px;height:30px;border-radius:50%;border:0;background:#1f5a66;color:#fff;cursor:pointer;font-size:16px;line-height:1}
+.ch .addc{width:30px;height:30px;border-radius:50%;border:0;background:#2a2f34;color:#fff;cursor:pointer;font-size:16px;line-height:1}
 .board{position:relative;padding-top:6px;padding-bottom:8px}
 .col{position:relative;border-right:1px dashed var(--line)}
 .cd{position:relative;border-radius:6px;padding:3px 5px;background:var(--col);border:1px solid #b8c6cb;font-size:12px;line-height:1.3;cursor:pointer}
@@ -119,7 +125,7 @@ td.e.dropng{background:#fde2e2!important}
 .cd .m{display:flex;flex-wrap:wrap;gap:2px;margin-top:2px}
 .cd .m span{padding:0 4px;border-radius:3px;background:rgba(127,127,127,.12);white-space:nowrap}
 .cd .m span.bk{font-style:italic;opacity:.75}
-.cd .m span.ctw{outline:2px solid #c62828;outline-offset:-1px;color:#c62828;background:#fff;font-weight:700;opacity:1}
+.cd .m span.ctw{outline:2px solid #c62828;outline-offset:-1px;color:#ff6b6b;background:#2a1213;font-weight:700;opacity:1}
 .lk{background:none;border:0;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer;text-decoration:underline}
 .cd .m span.red{background:#e53935;color:#fff}.cd .m span.green{background:#2e7d32;color:#fff}.cd .m span.yellow{background:#fdd835;color:#222}.cd .m span.blue{background:#1e88e5;color:#fff}.cd .m span.white{background:#fff;color:#222;box-shadow:inset 0 0 0 1px #888}
 .cd .n{font-size:10px;margin:3px 0 0;padding:2px 0 0 12px}
@@ -145,8 +151,8 @@ th.lv.e{cursor:pointer}
 .legend{display:flex;flex-wrap:wrap;gap:10px;font-size:13px;color:var(--mute);margin:8px 0}
 .legend b{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:4px;border:1px solid var(--line)}
 /* print render */
-.pr{position:absolute;left:0;top:0;z-index:-5;width:1480px;background:#fff;color:#101a1f;padding:0;--bg:#fff;--ink:#101a1f;--mute:#5b6a70;--line:#d9e2e5;--kai:#3fb4c2;--kaiInk:#05343a;--col:#fff;--pvp:#c2185b;--band:#0f3b44;--soft:#eef8f9;--subk:#e3f4f6}
-.pr .colhead{border-radius:0}.pr .ch .addc{display:none}.pr .hdw{padding-bottom:4px}.pr .col{border-right:1px dashed #d9e2e5}
+.pr{position:absolute;left:0;top:0;z-index:-5;width:1480px;background:#0b0c0e;color:#eceff1;padding:0;--bg:#0b0c0e;--ink:#eceff1;--mute:#9aa3a8;--line:#2b3035;--kai:#2a8d99;--kaiInk:#eafcff;--col:#16191c;--pvp:#e0558f;--band:#000;--soft:#15181b;--subk:#12262b;--hi:#ffd84d}
+.pr .colhead{border-radius:0}.pr .ch .addc{display:none}.pr .hdw{padding-bottom:4px}.pr .col{border-right:1px dashed #2b3035}
 .pr th.lv{position:static}
 .pr td.e:empty::after{content:none}
 .pr .scroll{overflow:visible;border:0}
@@ -178,7 +184,14 @@ th.lv.e{cursor:pointer}
 .row button.ok{background:var(--band);color:#fff;border-color:var(--band);margin-left:auto}
 .row button.del{color:#c62828}
 .hint{font-size:12px;color:var(--mute);margin:4px 0 0}
-.sfloat{position:fixed;right:14px;bottom:14px;z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:1px;padding:8px 14px;border-radius:10px;background:#0e3b43;color:#fff;border:1px solid #2f6a73;border-left:4px solid #ffb300;box-shadow:0 4px 14px rgba(0,0,0,.3);pointer-events:none}
+.tsec{margin:8px 0 0;padding:6px 10px 8px;border:1px solid var(--line);border-radius:8px}.tsec h4,.tprev h4{margin:0 0 2px!important;padding:0!important;border:0!important;font-size:13px}.tsec label{margin-top:4px!important}.tsec input,.tsec select{padding-top:6px;padding-bottom:6px}
+.tsec small.ex{display:block;font-size:11px;color:var(--mute);margin-top:2px;line-height:1.35}
+.tl-fig{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:12px;margin:2px 0 6px}.tl-fig span{padding:2px 6px;border-radius:4px}
+.tl-fig .c{border:1px solid var(--mute)}.tl-fig .k{background:#3fb6c3;color:#06363c;font-weight:700}.tl-fig .a{color:var(--mute)}
+.tprev{margin:10px 0 0;padding:8px 12px;border-radius:8px;background:var(--soft);border-left:4px solid #ffb300;font-size:13px}.tprev h4{margin:0 0 2px;font-size:13px}
+.tprev ul{margin:0;padding-left:18px}.tprev li{margin:2px 0}.tprev .w{color:#c62828;font-weight:700}
+
+.sfloat{position:fixed;right:14px;bottom:14px;z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:1px;padding:8px 14px;border-radius:10px;background:#000;color:#fff;border:1px solid #33383d;border-left:4px solid #ffb300;box-shadow:0 4px 14px rgba(0,0,0,.3);pointer-events:none}
 .sfloat[hidden]{display:none}.sfloat span{font-size:11px;font-weight:700;opacity:.8}.sfloat b{font-size:20px;font-weight:800;line-height:1.1}.sfloat small{font-size:11px;opacity:.8}
 @media print{.sfloat{display:none!important}}
 .sbar{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;margin:8px 0;padding:10px 14px;border-radius:8px;background:var(--soft);border-left:4px solid #ffb300}
@@ -312,11 +325,14 @@ function migrate(st){
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=i=>document.getElementById(i);
 // テンプレ：Lvごとにマルチボス（3人）と階層（2人）。班は階段のように順番に使う
-const TPL={teams:9,maxLv:20,first:'0:14',gap:'1:06',toK:'0:34',tc:'0:24',tk:'0:30',nc:3,nk:2,auto:true};
+const TPL={teams:9,maxLv:20,first:'0:05',ef:'0:05',tc:'0:30',tk:'1:00',nc:3,nk:2,auto:true};
 const defRoster=()=>Array.from({length:ROSTER_N},(_,i)=>({no:i+1,name:'メンバー'+(i+1)}));
+// 「5」だけなら5秒、「0:05」も5秒
+const tsec=v=>/^\s*\d+\s*$/.test(String(v||''))?+v:sec(v);
 function makeItems(o,roster,ct){
   const N=Math.min(10,Math.max(1,+o.teams||9)),items=[],stages=[];
-  const f=sec(o.first)<1e9?sec(o.first):14,g=sec(o.gap)<1e9?sec(o.gap):66,dk=sec(o.toK)<1e9?sec(o.toK):34;
+  // マルチボスが終わったら階層、階層が終わったら次のLvのマルチボス
+  const f=tsec(o.first)<1e9?tsec(o.first):5,tc=tsec(o.tc)<1e9?tsec(o.tc):24,tk=tsec(o.tk)<1e9?tsec(o.tk):30,ef=tsec(o.ef)<1e9?tsec(o.ef):0,dk=tc+ef,g=dk+tk+ef;
   for(let n=1;n<=o.maxLv;n++){
     const it={type:'lv',lv:'Lv'+n,c:{},k:{}};
     const lc=((2*n-2)%N)+1,lk=((2*n-1)%N)+1,sc=f+(n-1)*g,sk=sc+dk;
@@ -350,14 +366,20 @@ function makeItems(o,roster,ct){
   const want=items.length;if(cut>=0)items.splice(cut);
   return {items,short,late,teams:N,cut:cut>=0?want-items.length:0};
 }
-const DEF_SCORES=[[1,50000,60000],[2,50000,60000],[3,50000,60000],[4,50000,60000],[5,50000,60000],[6,100000,120000],[7,100000,120000],[8,100000,120000],[9,100000,120000],[10,100000,120000],[11,150000,180000],[12,150000,180000],[13,150000,180000],[14,150000,180000],[15,150000,180000],[16,200000,240000],[17,200000,240000],[18,200000,240000],[19,200000,240000],[20,200000,240000],[21,250000,300000],[22,250000,300000],[23,250000,300000],[24,250000,300000],[25,250000,300000]];
+const DEF_SCORES=[[1,50000,60000],[2,50000,60000],[3,50000,60000],[4,50000,60000],[5,50000,60000],[6,100000,120000],[7,100000,120000],[8,100000,120000],[9,100000,120000],[10,100000,120000],[11,150000,180000],[12,150000,180000],[13,150000,180000],[14,150000,180000],[15,150000,180000],[16,200000,240000],[17,200000,240000],[18,200000,240000],[19,200000,240000],[20,200000,240000],[21,250000,300000],[22,250000,300000],[23,250000,300000],[24,250000,300000],[25,250000,300000],[26,300000,360000],[27,300000,360000],[28,300000,360000],[29,300000,360000],[30,300000,360000],[31,350000,420000],[32,350000,420000],[33,350000,420000],[34,350000,420000],[35,350000,420000]];
 const scoreTable=()=>Array.isArray(state.scores)&&state.scores.length?state.scores:DEF_SCORES;
 const lvNum=nm=>{const m=String(nm||'').match(/\d+/);return m?+m[0]:0};
 // 1人あたりのスコア（表にないLvは、それより下でいちばん近いLvの値）
 function perHead(lv,kind){const t=scoreTable().filter(r=>r[0]<=lv).sort((a,b)=>b[0]-a[0])[0];if(!t)return 0;return kind==='c'?+t[1]||0:kind==='k'?+t[2]||0:0}
 // マス1つのスコア＝そのLvのスコア×人数（シートのF・G列：マルチボス3、階層5）。入っている人に関係なく、置いたマスで数える
 const mult=kind=>{const m=state.mult||{};const v=kind==='c'?m.c:m.k;return v>0?v:(kind==='c'?3:5)};
-const cellScore=(lv,kind,c)=>perHead(lv,kind)*mult(kind);
+// 1マスのスコア＝1回のスコア×殴る人数（予備凸は数えない）。人が入っていないマスは設定の人数で見込む
+const heads=(kind,c)=>{const m=c.m||[];return m.length?m.filter(v=>!memBk(v)).length:mult(kind)};
+const cellScore=(lv,kind,c)=>perHead(lv,kind)*heads(kind,c);
+// 殴れる回数：参加人数 ×（60分 ÷ クールタイム）
+const partN=()=>Math.min(20,Math.max(1,+state.part||20));
+const hitMax=()=>partN()*Math.floor(3600/Math.max(60,ctSec()));
+const hitUsed=()=>cards().filter(x=>x.l<=state.teams&&x.kind!=='p').reduce((t,x)=>t+heads(x.kind,x.cell),0);
 function scores(){const per={};let c=0,k=0;state.items.forEach((it,ix)=>{if(it.type!=='lv')return;const n=lvNum(it.lv);let sc=0,sk=0;
   Object.entries(it.c).forEach(([l,x])=>{if(+l<=state.teams)sc+=cellScore(n,'c',x)});Object.entries(it.k).forEach(([l,x])=>{if(+l<=state.teams)sk+=cellScore(n,'k',x)});
   per[ix]={c:sc,k:sk,t:sc+sk};c+=sc;k+=sk});
@@ -365,8 +387,8 @@ function scores(){const per={};let c=0,k=0;state.items.forEach((it,ix)=>{if(it.t
 const yen=n=>Number(n||0).toLocaleString('ja-JP');
 const man=n=>n>=10000?(Math.round(n/1000)/10).toLocaleString('ja-JP')+'万':yen(n);
 const scoreBar=()=>{const S=scores();const maxLv=Math.max(0,...state.items.filter(i=>i.type==='lv').map(i=>lvNum(i.lv)));const last=Math.max(...scoreTable().map(r=>r[0]));
-  return `<div class="sbar"><div><span>理論値スコア</span><b>${yen(S.t)}</b></div><div><span>マルチボス</span><em>${yen(S.c)}</em></div><div><span>階層</span><em>${yen(S.k)}</em></div><p>置いたマスごとに「Lvのスコア×人数（マルチボス${mult('c')}・階層${mult('k')}）」を足した合計です。${maxLv>last?`Lv${last+1}以上はLv${last}と同じスコアで計算しています。`:''}${maxLv>20?'Lv20を超えるとボスが強くなるので、上げすぎに注意。':''}</p></div>`};
-const defNotes=()=>['色ボス担当：上⇒1stボス／中⇒2ndボス／下⇒3rdボス','（ ）の人は予備凸。問題なく開いたのを確認できたらリタイアして戻ってきてください。','!Lv20以降はスコアが増えないのに、ボスは強くなります。Lvの上げすぎに注意。'];
+  return `<div class="sbar"><div><span>理論値スコア</span><b>${yen(S.t)}</b></div><div><span>マルチボス</span><em>${yen(S.c)}</em></div><div><span>階層</span><em>${yen(S.k)}</em></div>${(()=>{const u=hitUsed(),mx=hitMax(),r=mx-u;return `<div class="${r<0?'hw':''}"><span>殴り回数</span><em>${u}／${mx}</em><small>${r<0?`⚠ ${-r}回 多すぎます`:`残り ${r}回`}</small></div>`})()}<p>マスごとに「Lvの1回のスコア×殴る人数」を足した合計です（予備凸は数えません。人が入っていないマスは マルチボス${mult('c')}人・階層${mult('k')}人 で見込みます）。殴れる回数は 参加${partN()}人×${Math.floor(3600/Math.max(60,ctSec()))}回。${maxLv>last?`Lv${last+1}以上はLv${last}と同じスコアで計算しています。`:''}Lvが上がるとワンパンできず、理論値を下回ることがあります。</p></div>`};
+const defNotes=()=>['色ボス担当：上⇒1stボス／中⇒2ndボス／下⇒3rdボス','（ ）の人は予備凸。問題なく開いたのを確認できたらリタイアして戻ってきてください。','!Lvが上がるとワンパンできず、スコアが理論値を下回ることがあります。Lvの上げすぎに注意。'];
 function seed(){
   const roster=defRoster();const r=makeItems(TPL,roster,300);
   return {v:2,title:'作戦表',sub:'',teams:r.teams,ct:'5:00',roster,notes:defNotes(),items:r.items};
@@ -657,7 +679,8 @@ $('meta').onclick=()=>{
   open(`<h3>タイトル・注意書き</h3><label for="f-ti">タイトル</label><input type="text" id="f-ti" value="${esc(state.title)}">
   <label for="f-su">サブタイトル</label><input type="text" id="f-su" value="${esc(state.sub)}">
   <label for="f-sc">スコア表：1行に「Lv,マルチボス,階層」</label><textarea id="f-sc" style="min-height:120px;font-size:13px">${esc(scoreTable().map(r=>r.join(',')).join('\n'))}</textarea><p class="hint">表にないLvは、それより下でいちばん近いLvのスコアで計算します。いまの表は${(()=>{const l=state.items.filter(i=>i.type==='lv').map(i=>lvNum(i.lv)).filter(Boolean);return l.length?`Lv${Math.min(...l)}〜Lv${Math.max(...l)}`:'Lvなし'})()}なので、それ以外のLvを変えても理論値は変わりません。</p>
-  <div class="row" style="gap:8px;align-items:center"><label for="f-mc" style="margin:0">人数　マルチボス</label><input type="number" id="f-mc" min="1" max="20" value="${mult('c')}" style="width:70px"><label for="f-mk" style="margin:0">階層</label><input type="number" id="f-mk" min="1" max="20" value="${mult('k')}" style="width:70px"></div><p class="hint">マス1つのスコア＝Lvのスコア×この人数です。</p>
+  <div class="row" style="gap:8px;align-items:center"><label for="f-mc" style="margin:0">人数　マルチボス</label><input type="number" id="f-mc" min="1" max="20" value="${mult('c')}" style="width:70px"><label for="f-mk" style="margin:0">階層</label><input type="number" id="f-mk" min="1" max="20" value="${mult('k')}" style="width:70px"></div><p class="hint">人が入っていないマスを、この人数で見込みます。</p>
+  <label for="f-pn2">参加人数（殴れる回数の計算に使います）</label><input type="text" id="f-pn2" inputmode="numeric" value="${partN()}">
   <label for="f-ct">クールタイム（入った瞬間から）</label><input type="text" id="f-ct" value="${esc(state.ct||'5:00')}" placeholder="5:00">
   <label for="f-tm">班の数（1〜10）</label><input type="text" id="f-tm" inputmode="numeric" value="${state.teams}">
   <label for="f-no">注意書き（1行に1つ。先頭に ! を付けると赤い線で強調）</label><textarea id="f-no" style="min-height:180px">${esc(state.notes.join('\n'))}</textarea>
@@ -665,8 +688,55 @@ $('meta').onclick=()=>{
   $('cn').onclick=close;
   $('ok').onclick=()=>{const tm=Math.min(10,Math.max(1,parseInt($('f-tm').value)||9));const scs=$('f-sc').value.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[，．]/g,c=>c==='，'?',':'.').split('\n').map(l=>l.split(/[,\t、 ]+/).map(x=>+String(x).replace(/[^\d.]/g,''))).filter(r=>r.length>=3&&r[0]>0).map(r=>[r[0],r[1]||0,r[2]||0]).sort((a,b)=>a[0]-b[0]);
     const mc=parseInt($('f-mc').value)||3,mk=parseInt($('f-mk').value)||5;
-    commit(()=>{state.mult={c:mc,k:mk};state.scores=scs.length?scs:null;state.title=$('f-ti').value.trim();state.ct=sec($('f-ct').value)<1e9?$('f-ct').value.trim():'5:00';state.sub=$('f-su').value.trim();state.teams=tm;state.notes=$('f-no').value.split('\n').map(s=>s.trim()).filter(Boolean)});close()};
+    const pn=Math.min(20,Math.max(1,parseInt($('f-pn2').value)||20));
+    commit(()=>{state.part=pn;state.mult={c:mc,k:mk};state.scores=scs.length?scs:null;state.title=$('f-ti').value.trim();state.ct=sec($('f-ct').value)<1e9?$('f-ct').value.trim():'5:00';state.sub=$('f-su').value.trim();state.teams=tm;state.notes=$('f-no').value.split('\n').map(s=>s.trim()).filter(Boolean)});close()};
 };
+
+/* Excel と受け渡し：1行＝1マス。列は「Lv・班・種類・開始・時間・色・メンバー…」 */
+const XH=['Lv','班','種類','開始','時間','色'];
+const colJa={red:'赤',green:'緑',yellow:'黄',blue:'青',white:'白'},colEn=Object.fromEntries(Object.entries(colJa).map(([k,v])=>[v,k]));
+function toTSV(){
+  const rows=[];let mx=3;
+  state.items.forEach(it=>{if(it.type!=='lv')return;
+    [['c','マルチボス'],['k','階層']].forEach(([k,kn])=>Object.entries(it[k]).sort((a,b)=>sec(a[1].st)-sec(b[1].st)||a[0]-b[0]).forEach(([l,c])=>{
+      const ms=(c.m||[]).map(v=>{let t=v.p?pName(v.p):normName(v.n||'').name;if(k==='c'&&v.col&&colJa[v.col])t+='/'+colJa[v.col];return memBk(v)?`（${t}）`:t});
+      mx=Math.max(mx,ms.length);rows.push([it.lv,l,kn,c.st||'',c.t||'',k==='k'&&c.col?colJa[c.col]||'':'',...ms])}))});
+  const head=[...XH,...Array.from({length:mx},(_,i)=>'メンバー'+(i+1))];
+  return [head,...rows].map(r=>r.map(x=>String(x).replace(/[\t\r\n]+/g,' ')).join('\t')).join('\n');
+}
+function fromTSV(text){
+  const z=v=>String(v||'').replace(/[０-９：]/g,c=>c==='：'?':':String.fromCharCode(c.charCodeAt(0)-65248)).trim();
+  let rows=String(text||'').replace(/\r/g,'').split('\n').map(r=>r.split('\t')).filter(r=>r.some(x=>x.trim()));
+  if(!rows.length)throw new Error('貼り付けた表が空です');
+  // 見出しの行があれば、その順番で読む（なければ Lv・班・種類・開始・時間・色・メンバー… の順）
+  let idx={Lv:0,'班':1,'種類':2,'開始':3,'時間':4,'色':5},mem0=6,mcols=null;
+  const h=rows[0].map(x=>x.trim());
+  if(h.some(x=>/^(Lv|LV|レベル|班|種類|開始)$/.test(x))){
+    idx={};mcols=[];h.forEach((x,i)=>{const k=/^(Lv|LV|レベル)$/.test(x)?'Lv':/^班/.test(x)?'班':/^(種類|ボス)$/.test(x)?'種類':/^(開始|時刻|入る時間)$/.test(x)?'開始':/^(時間|タイマー|秒数)$/.test(x)?'時間':/^色$/.test(x)?'色':/^(メンバー|名前|人)/.test(x)?'m':'';if(k==='m')mcols.push(i);else if(k&&idx[k]==null)idx[k]=i});
+    if(mcols.length){const w=Math.max(...rows.map(r=>r.length));for(let i=mcols[0]+1;i<w;i++)if(!h[i]&&!mcols.includes(i))mcols.push(i);mcols.sort((a,b)=>a-b)}
+    rows=rows.slice(1);if(idx.Lv==null||idx['班']==null)throw new Error('見出しに「Lv」と「班」の列が必要です');
+  }
+  const names=new Map((state.roster||[]).map(r=>[String(r.name).trim(),r.no]));
+  const memOf=raw=>{let t=z(raw);if(!t)return null;let bk=false;const m=t.match(/^[（(](.*)[）)]$/);if(m){bk=true;t=m[1].trim()}
+    let col='';const cm=t.match(/^(.*?)[\/／]\s*(赤|緑|黄|青)$/);if(cm){t=cm[1].trim();col=colEn[cm[2]]}
+    const no=names.get(t)??(/^#?(\d{1,2})(番)?$/.test(t)&&+t.replace(/\D/g,'')>=1&&+t.replace(/\D/g,'')<=ROSTER_N?+t.replace(/\D/g,''):null);
+    return no?{p:no,bk,pos:'',col}:{n:bk?`（${t}）`:t,col}};
+  const lvs=new Map(),errs=[];let teams=1;
+  rows.forEach((r,ri)=>{const g=k=>idx[k]==null?'':z(r[idx[k]]);const line=ri+(mcols?2:1);
+    const lvRaw=g('Lv');const n=parseInt(lvRaw.replace(/\D/g,''));if(!n){errs.push(`${line}行目：Lvが読めません`);return}
+    const ln=parseInt(g('班'));if(!(ln>=1&&ln<=10)){errs.push(`${line}行目：班は1〜10で入れてください`);return}
+    const kr=g('種類');const k=/階層|^k$/i.test(kr)?'k':/マルチ|カラーズ|^c$/i.test(kr)||!kr?'c':null;if(!k){errs.push(`${line}行目：種類は「マルチボス」か「階層」です`);return}
+    const st=g('開始'),tm=g('時間');if(st&&sec(st)>=1e9){errs.push(`${line}行目：開始「${st}」が読めません（例 5:14）`);return}
+    const it=lvs.get(n)||{type:'lv',lv:'Lv'+n,c:{},k:{}};lvs.set(n,it);
+    if(it[k][ln]){errs.push(`${line}行目：Lv${n}の${ln}班の${kindName[k]}が2つあります（あとの行を使いました）`)}
+    const ms=(mcols||r.map((_,i)=>i).filter(i=>i>=mem0)).map(i=>memOf(r[i])).filter(Boolean).map(v=>k==='k'?{...v,col:''}:v);
+    const cell={st:st?mmss(sec(st)):'',t:tm?mmss(sec(tm))||tm:'',m:ms,notes:[]};
+    if(k==='k'){const c=g('色');if(c&&!colEn[c])errs.push(`${line}行目：色「${c}」は赤・緑・黄・青・白で入れてください`);cell.col=colEn[c]||''}
+    it[k][ln]=cell;teams=Math.max(teams,ln)});
+  if(!lvs.size)throw new Error(errs[0]||'読める行がありませんでした');
+  return {items:[...lvs.entries()].sort((a,b)=>a[0]-b[0]).map(x=>x[1]),teams,errs,rows:rows.length};
+}
+
 /* データの受け渡し */
 let db=null,plans=null,plansErr='',plansTimer=null,canWrite=true;
 (async()=>{try{db=await window.claude?.use?.('db')}catch(e){db=null}
@@ -695,7 +765,12 @@ $('more').onclick=()=>{
   <h4>① ファイルで渡す</h4>
   <p class="hint">.json ファイルを保存して、Discord などで送れます。受け取った人は「ファイルを読み込む」で開きます。</p>
   <div class="row" style="margin-top:4px"><button type="button" id="fs">ファイルに保存</button><label class="filebtn">ファイルを読み込む<input type="file" id="fl" accept=".json,application/json,text/plain"></label></div>
-  <h4>② 文字で渡す</h4>
+  <h4>② Excel と受け渡し</h4>
+  <p class="hint">1行が1マスです。列は「Lv・班・種類（マルチボス／階層）・開始・時間・色（階層だけ）・メンバー1・メンバー2…」。予備凸は（名前）、マルチボスの色は「名前/赤」。メンバーは名前か番号で入れます。まず「Excel用にコピー」でいまの表をExcelに貼ると形がわかります。</p>
+  <div class="row" style="margin-top:4px"><button type="button" id="xc">Excel用にコピー</button></div>
+  <textarea id="f-xl" style="min-height:90px;font-size:12px" placeholder="Excelで範囲を選んでコピーし、ここに貼り付け（見出しの行もいっしょに）" aria-label="Excelから貼り付け"></textarea>
+  <div class="row" style="margin-top:4px"><button type="button" id="xl">貼り付けた表を反映</button></div>
+  <h4>③ 文字で渡す</h4>
   <textarea id="f-js" style="min-height:90px;font-size:12px" aria-label="データ（文字）">${esc(JSON.stringify(state))}</textarea>
   <div class="row" style="margin-top:4px"><button type="button" id="cp">コピー</button><button type="button" id="ld">貼り付けた文字を読み込む</button></div>
   <div class="row">${(()=>{try{return localStorage.getItem(OLDKEY)}catch(e){return null}})()?'<button type="button" id="rs">前のバージョンで作ったデータを読み込む</button>':''}<button type="button" class="ok" id="cn">閉じる</button></div>`,'#f-pn');
@@ -723,6 +798,11 @@ $('more').onclick=()=>{
   };
   $('fl').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{useData(JSON.parse(await f.text()),`「${f.name}」`)}catch(err){msg('このファイルは読み込めませんでした')}};
   $('cp').onclick=async()=>{try{await navigator.clipboard.writeText($('f-js').value);msg('データをコピーしました')}catch(e){$('f-js').select();msg('コピーできなかったので、文字を選択しました。長押しでコピーしてください')}};
+  $('xc').onclick=async()=>{const t=toTSV();try{await navigator.clipboard.writeText(t);msg('いまの表をExcel用にコピーしました。Excelで A1 を選んで貼り付けてください')}catch(e){$('f-xl').value=t;$('f-xl').select();msg('コピーできなかったので、下の欄に出して選択しました。Ctrl+C でコピーしてください')}};
+  $('xl').onclick=()=>{let r;try{r=fromTSV($('f-xl').value)}catch(e){msg(e.message||'読み込めませんでした');return}
+    const go=()=>{commit(()=>{state.items=r.items;state.teams=Math.max(state.teams,r.teams)});close();
+      msg(`Excelの表を反映しました（${r.items.length}Lv、${r.rows}行。元に戻すで戻せます）`+(r.errs.length?` ／ 読めなかった行：${r.errs.slice(0,3).join('、')}${r.errs.length>3?` ほか${r.errs.length-3}件`:''}`:''))};
+    confirmBox(`いまの表のLvとマスを、貼り付けた表（${r.items.length}Lv）に置き換えます。タイトル・注意書き・メンバー名はそのままです。`,'反映する',go)};
   $('ld').onclick=()=>{try{useData(JSON.parse($('f-js').value),'貼り付けたデータ')}catch(e){msg('読み込めませんでした。文字が欠けていないか確認してください')}};
   if($('rs'))$('rs').onclick=()=>confirmBox('前のバージョンで作ったデータを読み込みますか？ 今の表は置き換わります（元に戻すで戻せます）。','読み込む',()=>{try{useData(JSON.parse(localStorage.getItem(OLDKEY)),'前のバージョンのデータ')}catch(e){msg('読み込めませんでした')}});
 };
@@ -791,25 +871,50 @@ function issues(){
   return out;
 }
 $('lvl').onclick=lvList;
+const THEMEKEY='sakusen-theme';
+const theme=()=>document.documentElement.dataset.theme==='light'?'light':'dark';
+function setTheme(t){document.documentElement.dataset.theme=t==='light'?'light':'dark';try{localStorage.setItem(THEMEKEY,theme())}catch(e){}const s=$('theme');if(s)s.value=theme()}
+try{setTheme(localStorage.getItem(THEMEKEY)||'dark')}catch(e){setTheme('dark')}
+$('theme').onchange=e=>{setTheme(e.target.value);msg(theme()==='light'?'白にしました（PDFも白で作ります）':'黒にしました（PDFも黒で作ります）')};
 $('tpl').onclick=()=>{
   const o={...TPL,teams:state.teams};
-  open(`<h3>テンプレ作成</h3><p class="hint">Lvごとにマルチボス1マス・階層1マスを作り、班を順番に使って並べます。今の表は置き換わります（元に戻すで戻せます）。名簿はそのまま使います。</p>
-  <div class="two"><div><label for="t-n">班の数</label><select id="t-n" class="sel">${Array.from({length:10},(_,i)=>`<option${i+1===o.teams?' selected':''}>${i+1}</option>`).join('')}</select></div>
-  <div><label for="t-lv">何Lvまで作る？</label><input type="text" id="t-lv" inputmode="numeric" value="${o.maxLv}"></div></div>
-  <p class="tw" id="t-w" hidden>⚠ Lv20以降はスコアが増えないのに、ボスは強くなります。Lv20を超えるテンプレは上げすぎに注意してください。</p>
-  <div class="two"><div><label for="t-nc">マルチボスの人数</label><input type="text" id="t-nc" inputmode="numeric" value="${o.nc}"></div><div><label for="t-nk">階層の人数</label><input type="text" id="t-nk" inputmode="numeric" value="${o.nk}"></div></div>
-  <div class="two"><div><label for="t-f">最初の開始</label><input type="text" id="t-f" value="${o.first}"></div><div><label for="t-g">Lvごとの間隔</label><input type="text" id="t-g" value="${o.gap}"></div></div>
-  <div class="two"><div><label for="t-d">マルチボスから階層まで</label><input type="text" id="t-d" value="${o.toK}"></div><div></div></div>
-  <div class="two"><div><label for="t-tc">マルチボスのタイマー</label><input type="text" id="t-tc" value="${o.tc}"></div><div><label for="t-tk">階層のタイマー</label><input type="text" id="t-tk" value="${o.tk}"></div></div>
-  <label class="ck" style="margin-top:12px!important"><input type="checkbox" id="t-a" checked> メンバーを自動で入れる（クールタイム${esc(mmss(ctSec()))}を守り、回数が少ない人から）</label>
-  <div class="row"><button type="button" id="cn">やめる</button><button type="button" class="ok" id="ok">作る</button></div>`,'#t-lv');
-  const chk=()=>{$('t-w').hidden=!(parseInt($('t-lv').value)>20)};$('t-lv').addEventListener('input',chk);chk();
+  const fld=(id,lab,val,ex,num)=>`<div><label for="${id}">${lab}</label><input type="text" id="${id}" ${num?'inputmode="numeric"':''} value="${esc(String(val))}"><small class="ex">${ex}</small></div>`;
+  open(`<h3>テンプレ作成</h3>
+  <p class="hint">Lvごとに「マルチボス1マス＋階層1マス」を作り、班を順番に使って並べます。いまの表は置き換わります（元に戻すで戻せます）。</p>
+  <div class="tsec"><h4>1. 大きさ</h4><div class="two">
+    <div><label for="t-n">班の数</label><select id="t-n" class="sel">${Array.from({length:10},(_,i)=>`<option${i+1===o.teams?' selected':''}>${i+1}</option>`).join('')}</select><small class="ex">使う班（1〜10）</small></div>
+    ${fld('t-lv','何Lvまで作る？',o.maxLv,'60分に入らないLvは作りません',1)}</div>
+    <p class="tw" id="t-w" hidden>⚠ Lvが上がるとワンパンできず、スコアが理論値を下回ることがあります。上げすぎに注意してください。</p></div>
+  <div class="tsec"><h4>2. 1マスに入る人数</h4><div class="two">${fld('t-nc','マルチボス（人）',o.nc,'',1)}${fld('t-nk','階層（人）',o.nk,'',1)}</div></div>
+  <div class="tsec"><h4>3. 時間（分:秒）</h4>
+    <div class="tl-fig" aria-hidden="true"><span class="c">Lv1 マルチボス</span><span class="a">→ 演出</span><span class="k">階層</span><span class="a">→ 演出</span><span class="c">Lv2 マルチボス</span><span class="a">→ …</span></div>
+    <div class="two">${fld('t-f','Lv1のマルチボス開始',o.first,'戦争が始まってからの時間')}<div></div></div>
+    <div class="two">${fld('t-tc','マルチボスのタイマー',o.tc,'1回にかかる時間')}${fld('t-tk','階層のタイマー',o.tk,'1回にかかる時間')}</div>
+    <div class="two">${fld('t-ef','演出の時間',o.ef,'マルチボス→階層、階層→次のLvのマルチボス の間（共通）')}<div></div></div></div>
+  <div class="tsec"><h4>4. メンバー</h4><label class="ck"><input type="checkbox" id="t-a" checked> 自動で入れる</label><small class="ex" style="display:block">クールタイム${esc(mmss(ctSec()))}が明けた人から、入った回数が少ない順に入れます。人がそろわないときは、そろうまで開始を遅らせます。</small></div>
+  <div class="tprev" id="t-pv" aria-live="polite"></div>
+  <div class="row"><button type="button" id="t-rs">初期値に戻す</button><button type="button" id="cn">やめる</button><button type="button" class="ok" id="ok">作る</button></div>`,'#t-lv');
+  const read=()=>({teams:+$('t-n').value,maxLv:Math.min(60,Math.max(1,parseInt($('t-lv').value)||20)),nc:Math.min(20,Math.max(0,parseInt($('t-nc').value)||0)),nk:Math.min(20,Math.max(0,parseInt($('t-nk').value)||0)),first:$('t-f').value.trim(),ef:$('t-ef').value.trim()||'0',tc:$('t-tc').value.trim(),tk:$('t-tk').value.trim(),auto:$('t-a').checked});
+  const bad=p=>['first','tc','tk','ef'].filter(k=>tsec(p[k])>=1e9);
+  const prev=()=>{const p=read();$('t-w').hidden=!(p.maxLv>20);const pv=$('t-pv');
+    const b=bad(p);if(b.length){pv.innerHTML=`<b>⚠ 時間は「0:24」のように 分:秒 で入れてください</b>`;return null}
+    const r=makeItems(p,state.roster,ctSec());const it=r.items;
+    const cs=it.flatMap(x=>[...Object.values(x.c),...Object.values(x.k)]);const last=cs.reduce((m,c)=>Math.max(m,sec(c.st)+(sec(c.t)<1e9?sec(c.t):0)),0);
+    const sum=it.reduce((t,x)=>{const n=lvNum(x.lv);return t+Object.keys(x.c).length*perHead(n,'c')*mult('c')+Object.keys(x.k).length*perHead(n,'k')*mult('k')},0);
+    const L1=it[0],L2=it[1],fc=x=>x&&Object.values(x.c)[0],fk=x=>x&&Object.values(x.k)[0];
+    pv.innerHTML=`<h4>できあがり</h4><ul>
+      <li>Lv1〜Lv${it.length}（${r.teams}班）${r.cut?`<span class="w">　Lv${it.length+1}以上は60分に入らないので作りません</span>`:''}</li>
+      <li>例：Lv1 ${fc(L1)?`マルチボス ${fc(L1).st}`:''}${fk(L1)?`・階層 ${fk(L1).st}`:''}${L2?` → Lv2 ${fc(L2)?`マルチボス ${fc(L2).st}`:''}${fk(L2)?`・階層 ${fk(L2).st}`:''}`:''}</li>
+      <li>最後のマスが終わるのは ${mmss(last)}</li>
+      ${p.auto?`<li class="${r.short?'w':''}">${r.short?`⚠ 人数が足りず ${r.short}マスが空きます`:'空きマスはありません'}${r.late?`（クールタイム待ちで ${r.late}か所の開始を遅らせます）`:''}</li>`:''}
+      <li>理論値スコア ${yen(sum)}</li></ul>`;return {p,r}};
+  dlg.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',prev));dlg.querySelectorAll('select,input[type=checkbox]').forEach(el=>el.addEventListener('change',prev));prev();
+  $('t-rs').onclick=()=>{const d={...TPL};$('t-lv').value=d.maxLv;$('t-nc').value=d.nc;$('t-nk').value=d.nk;$('t-f').value=d.first;$('t-ef').value=d.ef;$('t-tc').value=d.tc;$('t-tk').value=d.tk;$('t-a').checked=true;$('t-n').value=String(d.teams);prev()};
   $('cn').onclick=close;
   $('ok').onclick=()=>{
-    const p={teams:+$('t-n').value,maxLv:Math.min(60,Math.max(1,parseInt($('t-lv').value)||20)),nc:Math.min(20,Math.max(0,parseInt($('t-nc').value)||0)),nk:Math.min(20,Math.max(0,parseInt($('t-nk').value)||0)),first:$('t-f').value.trim(),gap:$('t-g').value.trim(),toK:$('t-d').value.trim(),tc:$('t-tc').value.trim(),tk:$('t-tk').value.trim(),auto:$('t-a').checked};
-    const r=makeItems(p,state.roster,ctSec());
+    const x=prev();if(!x){msg('時間の書き方を直してください（例 0:24）');return}const {p,r}=x;
     commit(()=>{state.items=r.items;state.teams=r.teams});close();
-    msg((r.cut?`60分に収まらないため、Lv${r.items.length+1}〜Lv${p.maxLv}は作りませんでした。`:'')+`テンプレを作りました（Lv1〜Lv${r.items.length}、${r.teams}班、理論値 ${yen(scores().t)}）。`+(r.late?`クールタイムが明けるのを待つため、${r.late}か所で開始時間を後ろにずらしました。`:'')+(r.short?`人数が足りず、${r.short}マスが埋まりませんでした。`:'')+(p.maxLv>20?'Lv20を超えています。上げすぎに注意してください。':''));
+    msg((r.cut?`60分に収まらないため、Lv${r.items.length+1}〜Lv${p.maxLv}は作りませんでした。`:'')+`テンプレを作りました（Lv1〜Lv${r.items.length}、${r.teams}班、理論値 ${yen(scores().t)}）。`+(r.late?`クールタイムが明けるのを待つため、${r.late}か所で開始時間を後ろにずらしました。`:'')+(r.short?`人数が足りず、${r.short}マスが埋まりませんでした。`:'')+(p.maxLv>20?'Lvが高いとワンパンできないことがあります。上げすぎに注意してください。':''));
   };
 };
 $('wipe').onclick=()=>{
@@ -909,7 +1014,7 @@ async function buildPDF(){
   await libs();
   const W=+$('zoom').value||1800,fmt=$('paper').value,pw=fmt==='a3'?420:297,ph=fmt==='a3'?297:210,mg=8;
   const iw=pw-mg*2,ihMax=ph-mg*2,pageH=Math.floor(ihMax/iw*W);
-  const root=document.createElement('div');root.className='pr';root.style.width=W+'px';document.body.append(root);
+  const root=document.createElement('div');root.className='pr'+(theme()==='light'?' light':'');root.style.width=W+'px';document.body.append(root);
   try{
     const all=state.items.map((_,i)=>i).filter(i=>state.items[i].type!=='div');
     root.innerHTML=`<div class="hdw">${headHTML()}</div>`+tableHTML(all);
@@ -921,8 +1026,9 @@ async function buildPDF(){
       for(let k=0;k<40;k++){root.innerHTML=(p===0?`<div class="hdw">${headHTML()}</div>`:'')+tableHTML(all,t0,t1);if(root.offsetHeight<=pageH||t1-t0<=120)break;
         const want=t1-60;const cut=ends.filter(t=>t>t0+60&&t<=want).pop();t1=cut||want}
       msg(`PDFを作成中… ${p+1} ページ`);hlite(root);
-      const cv=await window.html2canvas(root,{scale:2,backgroundColor:'#ffffff',windowWidth:W,width:W,scrollX:0,scrollY:0,logging:false});
+      const cv=await window.html2canvas(root,{scale:2,backgroundColor:theme()==='light'?'#ffffff':'#0b0c0e',windowWidth:W,width:W,scrollX:0,scrollY:0,logging:false});
       if(p)pdf.addPage(fmt,'landscape');
+      {const pw=pdf.internal.pageSize.getWidth(),ph=pdf.internal.pageSize.getHeight();theme()==='light'?pdf.setFillColor(255,255,255):pdf.setFillColor(11,12,14);pdf.rect(0,0,pw,ph,'F')}
       pdf.addImage(cv.toDataURL('image/jpeg',0.9),'JPEG',mg,mg,iw,Math.min(cv.height/cv.width*iw,ihMax));
       t0=t1;p++;
     }
